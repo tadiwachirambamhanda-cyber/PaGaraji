@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Animated, Modal, PanResponder, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useReducedMotion } from '@/lib/reduced-motion';
 import { Shadows, Spacing, useColors, type ColorPalette } from '@/theme';
 
 type SideSheetProps = {
@@ -26,13 +27,14 @@ export function SideSheet({ visible, onClose, children }: SideSheetProps) {
   const panelWidth = Math.min(width * WIDTH_RATIO, MAX_WIDTH);
   const [translateX] = useState(() => new Animated.Value(-panelWidth));
   const [backdrop] = useState(() => new Animated.Value(0));
+  const reduceMotion = useReducedMotion();
   // Stay mounted while the closing animation plays.
   const [mounted, setMounted] = useState(visible);
   if (visible && !mounted) setMounted(true);
 
   useEffect(() => {
     if (visible) {
-      translateX.setValue(-panelWidth);
+      translateX.setValue(reduceMotion ? 0 : -panelWidth);
       backdrop.setValue(0);
       Animated.parallel([
         Animated.spring(translateX, { toValue: 0, speed: 16, bounciness: 3, useNativeDriver: true }),
@@ -40,13 +42,14 @@ export function SideSheet({ visible, onClose, children }: SideSheetProps) {
       ]).start();
     } else {
       Animated.parallel([
-        Animated.timing(translateX, { toValue: -panelWidth, duration: 220, useNativeDriver: true }),
+        // With reduced motion the sheet fades out where it is instead of sliding away.
+        ...(reduceMotion ? [] : [Animated.timing(translateX, { toValue: -panelWidth, duration: 220, useNativeDriver: true })]),
         Animated.timing(backdrop, { toValue: 0, duration: 200, useNativeDriver: true }),
       ]).start(({ finished }) => {
         if (finished) setMounted(false);
       });
     }
-  }, [visible, panelWidth, translateX, backdrop]);
+  }, [visible, panelWidth, translateX, backdrop, reduceMotion]);
 
   const pan = useMemo(
     () =>
@@ -61,6 +64,9 @@ export function SideSheet({ visible, onClose, children }: SideSheetProps) {
         onPanResponderRelease: (_, g) => {
           if (g.dx < -80 || g.vx < -0.9) {
             onClose();
+          } else if (reduceMotion) {
+            translateX.setValue(0);
+            backdrop.setValue(1);
           } else {
             Animated.parallel([
               Animated.spring(translateX, { toValue: 0, speed: 20, bounciness: 4, useNativeDriver: true }),
@@ -69,7 +75,7 @@ export function SideSheet({ visible, onClose, children }: SideSheetProps) {
           }
         },
       }),
-    [onClose, translateX, backdrop, panelWidth],
+    [onClose, translateX, backdrop, panelWidth, reduceMotion],
   );
 
   return (
@@ -84,6 +90,7 @@ export function SideSheet({ visible, onClose, children }: SideSheetProps) {
             styles.panel,
             { width: panelWidth, paddingTop: insets.top + Spacing.lg, paddingBottom: insets.bottom + Spacing.lg },
             { transform: [{ translateX }] },
+            reduceMotion && { opacity: backdrop },
           ]}>
           {children}
         </Animated.View>

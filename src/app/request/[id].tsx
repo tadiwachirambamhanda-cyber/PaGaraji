@@ -482,7 +482,7 @@ export default function RequestDetailScreen() {
               <Text style={styles.label}>Your price (USD)</Text>
               <TextInput
                 style={styles.input}
-                placeholder="45"
+                placeholder="e.g. 45"
                 placeholderTextColor={Colors.placeholder}
                 keyboardType="decimal-pad"
                 value={price}
@@ -498,7 +498,7 @@ export default function RequestDetailScreen() {
               <Text style={styles.label}>Message (optional)</Text>
               <TextInput
                 style={[styles.input, styles.textarea]}
-                placeholder="Have this in stock, used condition, ready today"
+                placeholder="e.g. Have this in stock, used condition, ready today"
                 placeholderTextColor={Colors.placeholder}
                 value={message}
                 onChangeText={setMessage}

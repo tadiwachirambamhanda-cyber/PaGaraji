@@ -20,6 +20,7 @@ import { RatePersonSheet } from '@/components/rate-person-sheet';
 import { showAlert } from '@/lib/alert';
 import { success, tapLight } from '@/lib/haptics';
 import { fetchConversationContactPhone, markConversationRead, sendChatMessage, useThreadMessages } from '@/lib/messages';
+import { useReducedMotion } from '@/lib/reduced-motion';
 import { fetchMyReview, submitReview, type SellerReview } from '@/lib/reviews';
 import { useSession } from '@/store/auth';
 import { refreshConversations, useConversation } from '@/store/conversations';
@@ -28,6 +29,7 @@ import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
 export default function ChatThreadScreen() {
   const Colors = useColors();
+  const reduceMotion = useReducedMotion();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   const { id, draft: initialDraft } = useLocalSearchParams<{ id: string; draft?: string }>();
   const router = useRouter();
@@ -91,7 +93,7 @@ export default function ChatThreadScreen() {
       setDraft(body); // give it back so nothing typed is lost
       return;
     }
-    requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: true }));
+    requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: !reduceMotion }));
   };
 
   const openWhatsApp = () => {

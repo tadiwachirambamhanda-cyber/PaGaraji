@@ -100,7 +100,7 @@ export default function SignInScreen() {
             <Text style={styles.label}>Your name</Text>
             <TextInput
               style={styles.input}
-              placeholder="Tadiwa Moyo"
+              placeholder="e.g. Tadiwa Moyo"
               placeholderTextColor={Colors.placeholder}
               value={name}
               onChangeText={setName}
@@ -121,7 +121,7 @@ export default function SignInScreen() {
           <Text style={styles.label}>Email address</Text>
           <TextInput
             style={styles.input}
-            placeholder="name@example.com"
+            placeholder="e.g. name@example.com"
             placeholderTextColor={Colors.placeholder}
             value={email}
             onChangeText={setEmail}

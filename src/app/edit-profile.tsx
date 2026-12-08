@@ -76,7 +76,7 @@ export default function EditProfileScreen() {
             value={phone}
             onChangeText={setPhone}
             keyboardType="phone-pad"
-            placeholder="263771234567"
+            placeholder="e.g. 263771234567"
             placeholderTextColor={Colors.placeholder}
           />
           <Text style={styles.hint}>Buyers reach you on this number. Include the country code.</Text>

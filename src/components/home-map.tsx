@@ -8,6 +8,7 @@ import { coordinateFor } from '@/data/city-coordinates';
 import type { Listing } from '@/data/listings';
 import { selectionChange, tapLight } from '@/lib/haptics';
 import { useDeviceLocation } from '@/lib/location';
+import { useReducedMotion } from '@/lib/reduced-motion';
 import type { PartRequest } from '@/store/my-requests';
 import { Fonts, Radii, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
@@ -32,6 +33,7 @@ type HomeMapProps = {
 /** Nearby-sellers-and-requests map for Home. A static, honestly-labeled placeholder on web. */
 export function HomeMap({ listings, requests = [], height }: HomeMapProps) {
   const Colors = useColors();
+  const reduceMotion = useReducedMotion();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   const router = useRouter();
   const { coordinate } = useDeviceLocation();
@@ -160,7 +162,7 @@ export function HomeMap({ listings, requests = [], height }: HomeMapProps) {
         accessibilityLabel="Center on your location"
         onPress={() => {
           tapLight();
-          mapRef.current?.animateToRegion({ ...coordinate, latitudeDelta: 0.35, longitudeDelta: 0.35 }, 300);
+          mapRef.current?.animateToRegion({ ...coordinate, latitudeDelta: 0.35, longitudeDelta: 0.35 }, reduceMotion ? 0 : 300);
         }}>
         <LocationIcon size={17} color={Colors.accent} />
       </Pressable>

@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useMemo } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from '@/lib/reduced-motion';
 import { useSettings, useSettingsHydrated } from '@/store/settings';
 import { useColors, type ColorPalette } from '@/theme';
 
@@ -18,6 +19,9 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const hydrated = useSettingsHydrated();
   const { themeMode } = useSettings();
+  const reduceMotion = useReducedMotion();
+  const slideRight = reduceMotion ? 'fade' : 'slide_from_right';
+  const slideUp = reduceMotion ? 'fade' : 'slide_from_bottom';
   const Colors = useColors();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   const [fontsLoaded] = useFonts({
@@ -44,22 +48,22 @@ export default function RootLayout() {
       <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
       <View style={styles.backdrop}>
         <View style={styles.frame}>
-          <Stack screenOptions={{ headerShown: false }}>
+          <Stack screenOptions={{ headerShown: false, animation: reduceMotion ? 'fade' : 'default' }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />
-            <Stack.Screen name="listing/[id]" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="request/[id]" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="my-listings" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="saved-parts" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="edit-profile" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="become-supplier" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="my-vehicle" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="sign-in" options={{ animation: 'slide_from_bottom' }} />
-            <Stack.Screen name="forgot-password" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="list-part" options={{ animation: 'slide_from_bottom' }} />
-            <Stack.Screen name="post" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="listing/[id]" options={{ animation: slideRight }} />
+            <Stack.Screen name="request/[id]" options={{ animation: slideRight }} />
+            <Stack.Screen name="chat/[id]" options={{ animation: slideRight }} />
+            <Stack.Screen name="my-listings" options={{ animation: slideRight }} />
+            <Stack.Screen name="saved-parts" options={{ animation: slideRight }} />
+            <Stack.Screen name="edit-profile" options={{ animation: slideRight }} />
+            <Stack.Screen name="settings" options={{ animation: slideRight }} />
+            <Stack.Screen name="become-supplier" options={{ animation: slideRight }} />
+            <Stack.Screen name="my-vehicle" options={{ animation: slideRight }} />
+            <Stack.Screen name="sign-in" options={{ animation: slideUp }} />
+            <Stack.Screen name="forgot-password" options={{ animation: slideRight }} />
+            <Stack.Screen name="list-part" options={{ animation: slideUp }} />
+            <Stack.Screen name="post" options={{ animation: slideUp }} />
           </Stack>
         </View>
       </View>

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useReducedMotion } from '@/lib/reduced-motion';
 import { Radii, Shadows, Spacing, useColors, type ColorPalette } from '@/theme';
 
 type BottomSheetProps = {
@@ -33,13 +34,14 @@ export function BottomSheet({ visible, onClose, children, gap = Spacing.lg, maxH
   const travel = Math.max(height, 700);
   const [translateY] = useState(() => new Animated.Value(travel));
   const [backdrop] = useState(() => new Animated.Value(0));
+  const reduceMotion = useReducedMotion();
   // Stay mounted while the closing animation plays.
   const [mounted, setMounted] = useState(visible);
   if (visible && !mounted) setMounted(true);
 
   useEffect(() => {
     if (visible) {
-      translateY.setValue(travel);
+      translateY.setValue(reduceMotion ? 0 : travel);
       backdrop.setValue(0);
       Animated.parallel([
         Animated.spring(translateY, { toValue: 0, speed: 16, bounciness: 3, useNativeDriver: true }),
@@ -47,13 +49,14 @@ export function BottomSheet({ visible, onClose, children, gap = Spacing.lg, maxH
       ]).start();
     } else {
       Animated.parallel([
-        Animated.timing(translateY, { toValue: travel, duration: 220, useNativeDriver: true }),
+        // With reduced motion the sheet fades out where it is instead of sliding away.
+        ...(reduceMotion ? [] : [Animated.timing(translateY, { toValue: travel, duration: 220, useNativeDriver: true })]),
         Animated.timing(backdrop, { toValue: 0, duration: 200, useNativeDriver: true }),
       ]).start(({ finished }) => {
         if (finished) setMounted(false);
       });
     }
-  }, [visible, travel, translateY, backdrop]);
+  }, [visible, travel, translateY, backdrop, reduceMotion]);
 
   const pan = useMemo(
     () =>
@@ -68,6 +71,9 @@ export function BottomSheet({ visible, onClose, children, gap = Spacing.lg, maxH
         onPanResponderRelease: (_, g) => {
           if (g.dy > 100 || g.vy > 0.9) {
             onClose();
+          } else if (reduceMotion) {
+            translateY.setValue(0);
+            backdrop.setValue(1);
           } else {
             Animated.parallel([
               Animated.spring(translateY, { toValue: 0, speed: 20, bounciness: 4, useNativeDriver: true }),
@@ -76,7 +82,7 @@ export function BottomSheet({ visible, onClose, children, gap = Spacing.lg, maxH
           }
         },
       }),
-    [onClose, translateY, backdrop],
+    [onClose, translateY, backdrop, reduceMotion],
   );
 
   return (
@@ -90,6 +96,7 @@ export function BottomSheet({ visible, onClose, children, gap = Spacing.lg, maxH
             styles.sheet,
             { paddingBottom: insets.bottom + Spacing.lg, gap, maxHeight },
             { transform: [{ translateY }] },
+            reduceMotion && { opacity: backdrop },
           ]}>
           <View style={styles.grab} {...pan.panHandlers}>
             <View style={styles.handle} />
