@@ -16,7 +16,7 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "static",
+      "output": "single",
       "favicon": "./assets/images/favicon-v2.png"
     },
     "plugins": [

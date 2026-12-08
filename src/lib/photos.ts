@@ -68,7 +68,7 @@ function persist(sourceUri: string): string {
   photoDir.create({ intermediates: true, idempotent: true });
   const ext = sourceUri.split('?')[0].split('.').pop()?.toLowerCase();
   const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext && ext.length <= 4 ? ext : 'jpg'}`;
-  new File(sourceUri).copy(new File(photoDir, name));
+  new File(sourceUri).copySync(new File(photoDir, name));
   return name;
 }
 
