@@ -157,7 +157,7 @@ export default function BecomeSupplierScreen() {
             <Text style={styles.label}>Business name</Text>
             <TextInput
               style={styles.input}
-              placeholder="Al Barsha Spares"
+              placeholder="e.g. Al Barsha Spares"
               placeholderTextColor={Colors.placeholder}
               value={business}
               onChangeText={setBusiness}
@@ -173,7 +173,7 @@ export default function BecomeSupplierScreen() {
             <Text style={styles.label}>City or trading area</Text>
             <TextInput
               style={styles.input}
-              placeholder={CITY_HINT[country]}
+              placeholder={`e.g. ${CITY_HINT[country]}`}
               placeholderTextColor={Colors.placeholder}
               value={city}
               onChangeText={setCity}
@@ -194,7 +194,7 @@ export default function BecomeSupplierScreen() {
             <Text style={styles.label}>WhatsApp number</Text>
             <TextInput
               style={styles.input}
-              placeholder={WHATSAPP_HINT[country]}
+              placeholder={`e.g. ${WHATSAPP_HINT[country]}`}
               placeholderTextColor={Colors.placeholder}
               value={whatsapp}
               onChangeText={setWhatsapp}

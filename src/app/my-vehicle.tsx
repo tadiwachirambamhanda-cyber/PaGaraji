@@ -54,19 +54,19 @@ export default function MyVehicleScreen() {
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
         <View style={styles.field}>
           <Text style={styles.label}>Make (optional)</Text>
-          <TextInput style={styles.input} placeholder="Toyota" placeholderTextColor={Colors.placeholder} value={make} onChangeText={setMake} />
+          <TextInput style={styles.input} placeholder="e.g. Toyota" placeholderTextColor={Colors.placeholder} value={make} onChangeText={setMake} />
         </View>
 
         <View style={styles.field}>
           <Text style={styles.label}>Model</Text>
-          <TextInput style={styles.input} placeholder="Hilux" placeholderTextColor={Colors.placeholder} value={model} onChangeText={setModel} />
+          <TextInput style={styles.input} placeholder="e.g. Hilux" placeholderTextColor={Colors.placeholder} value={model} onChangeText={setModel} />
         </View>
 
         <View style={styles.field}>
           <Text style={styles.label}>Year (optional)</Text>
           <TextInput
             style={styles.input}
-            placeholder="2018"
+            placeholder="e.g. 2018"
             placeholderTextColor={Colors.placeholder}
             value={year}
             onChangeText={setYear}

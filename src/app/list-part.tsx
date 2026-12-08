@@ -251,7 +251,7 @@ export default function ListPartScreen() {
             <Text style={styles.label}>Price (USD)</Text>
             <TextInput
               style={styles.input}
-              placeholder="45"
+              placeholder="e.g. 45"
               placeholderTextColor={Colors.placeholder}
               value={price}
               onChangeText={setPrice}

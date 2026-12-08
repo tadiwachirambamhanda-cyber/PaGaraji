@@ -75,7 +75,7 @@ export default function ForgotPasswordScreen() {
             <Text style={styles.label}>Email address</Text>
             <TextInput
               style={styles.input}
-              placeholder="name@example.com"
+              placeholder="e.g. name@example.com"
               placeholderTextColor={Colors.placeholder}
               value={email}
               onChangeText={setEmail}
@@ -91,7 +91,7 @@ export default function ForgotPasswordScreen() {
               <Text style={styles.label}>Code</Text>
               <TextInput
                 style={styles.input}
-                placeholder="123456"
+                placeholder="6-digit code"
                 placeholderTextColor={Colors.placeholder}
                 value={code}
                 onChangeText={setCode}

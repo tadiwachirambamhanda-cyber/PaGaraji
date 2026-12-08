@@ -384,7 +384,7 @@ export default function PostScreen() {
                 <Text style={styles.label}>Part name</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="Front brake pads"
+                  placeholder="e.g. Front brake pads"
                   placeholderTextColor={Colors.placeholder}
                   value={partName}
                   onChangeText={setPartName}
@@ -395,7 +395,7 @@ export default function PostScreen() {
                 <Text style={styles.label}>Vehicle make, model and year</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="Toyota Hilux 2018"
+                  placeholder="e.g. Toyota Hilux 2018"
                   placeholderTextColor={Colors.placeholder}
                   value={vehicle}
                   onChangeText={setVehicle}
@@ -416,7 +416,7 @@ export default function PostScreen() {
                 <Text style={styles.label}>Your budget, USD (optional)</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="45"
+                  placeholder="e.g. 45"
                   placeholderTextColor={Colors.placeholder}
                   keyboardType="decimal-pad"
                   value={budget}
@@ -443,7 +443,7 @@ export default function PostScreen() {
                 <Text style={styles.label}>Notes (optional)</Text>
                 <TextInput
                   style={[styles.input, styles.textarea]}
-                  placeholder="Left side, ceramic, OEM only"
+                  placeholder="e.g. Left side, ceramic, OEM only"
                   placeholderTextColor={Colors.placeholder}
                   value={notes}
                   onChangeText={setNotes}

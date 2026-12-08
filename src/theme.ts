@@ -62,8 +62,8 @@ const LightColors: ColorPalette = {
   primary: '#FF6A00',
   ink: '#211D18',
   muted: '#6B6255',
-  // Lighter than `muted` so an empty field never reads as if it were filled in.
-  placeholder: '#A89C89',
+  // As light as it can go and still be readable (4.5:1) on both `card` and `background`.
+  placeholder: '#746A5B',
   navMuted: '#6B6255',
   border: '#DED2B8',
   // Outline of an unselected choice: visible, but quieter than the ink of a selected one.
@@ -95,7 +95,7 @@ const DarkColors: ColorPalette = {
   // Paper, inverted: the same warm off-white the light theme uses as its background.
   ink: '#F2ECDF',
   muted: '#B3A890',
-  placeholder: '#6B6255',
+  placeholder: '#928773',
   navMuted: '#9C917C',
   border: '#3A3327',
   line: '#4A4133',
@@ -140,7 +140,7 @@ export const Fonts = {
 
 // Six sizes, nothing in between. Pair with Baloo for titles, Manrope for text.
 export const Type = {
-  caption: 11,
+  caption: 12,
   small: 13,
   body: 15,
   title: 18,
