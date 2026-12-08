@@ -127,7 +127,7 @@ export function RequestSheet({ listings, onHeight }: RequestSheetProps) {
         <View style={styles.carRow}>
           <Text style={styles.carLabel}>For</Text>
           <NumberPlate
-            label={vehicle ? [vehicle.model, vehicle.year].filter(Boolean).join(' ') : 'Add your car'}
+            label={vehicle ? vehicleLabel(vehicle) : 'Add your car'}
             accessibilityLabel={vehicle ? `Your car: ${vehicleLabel(vehicle)}. Change it` : 'Add your car'}
             onPress={() => router.push('/my-vehicle')}
           />

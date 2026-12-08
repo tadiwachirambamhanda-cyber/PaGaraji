@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState, useMemo } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { ScreenHeader } from '@/components/screen-header';
@@ -48,7 +48,7 @@ export default function MyVehicleScreen() {
     ]);
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.screen} behavior="padding">
       <ScreenHeader title="My vehicle" subtitle="Save it once. We’ll flag parts that fit it and let you filter to them." />
 
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">

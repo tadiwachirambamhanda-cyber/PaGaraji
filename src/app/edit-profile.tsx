@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import { useState, useMemo } from 'react';
 import {
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -60,7 +59,7 @@ export default function EditProfileScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.screen} behavior="padding">
       <ScreenHeader title="Edit details" />
 
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">

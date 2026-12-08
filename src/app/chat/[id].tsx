@@ -112,7 +112,7 @@ export default function ChatThreadScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.screen} behavior="padding">
       <View style={[styles.header, { paddingTop: insets.top + Spacing.sm }]}>
         <Pressable
           accessibilityRole="button"
