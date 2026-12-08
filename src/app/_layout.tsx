@@ -57,6 +57,7 @@ export default function RootLayout() {
             <Stack.Screen name="become-supplier" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="my-vehicle" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="sign-in" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="forgot-password" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="list-part" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="post" options={{ animation: 'slide_from_bottom' }} />
           </Stack>
