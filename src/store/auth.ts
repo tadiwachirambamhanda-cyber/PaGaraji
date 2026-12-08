@@ -46,6 +46,7 @@ function friendlyError(message: string): string {
   if (text.includes('invalid login credentials')) return 'Wrong email or password.';
   if (text.includes('already registered') || text.includes('already been registered'))
     return 'That email already has an account. Choose Sign in instead.';
+  if (text.includes('different from the old password')) return 'That’s your current password. Choose a new one.';
   if (text.includes('password should be') || text.includes('weak password')) return 'Choose a longer, harder-to-guess password.';
   if (text.includes('error sending') && text.includes('email')) return 'The confirmation email couldn’t be sent. Try again later.';
   if (text.includes('expired') || text.includes('invalid')) return 'That code is wrong or has expired. Try again or ask for a new one.';
@@ -113,8 +114,11 @@ export async function sendPasswordResetCode(email: string): Promise<string | nul
 /** Checks the reset code, which signs the person in, then sets their new password. */
 export async function resetPasswordWithCode(email: string, code: string, newPassword: string): Promise<string | null> {
   if (!supabase) return 'Sign-in isn’t set up yet.';
-  const verified = await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' });
-  if (verified.error) return friendlyError(verified.error.message);
+  // A code works once. If it was accepted but the password was refused, this person is already signed in, so a retry skips it.
+  if (session?.user.email !== email) {
+    const verified = await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' });
+    if (verified.error) return friendlyError(verified.error.message);
+  }
   const updated = await supabase.auth.updateUser({ password: newPassword });
   return updated.error ? friendlyError(updated.error.message) : null;
 }
