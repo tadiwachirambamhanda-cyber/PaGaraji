@@ -71,7 +71,7 @@ export function FilterSheet({ visible, draft, onChangeDraft, baseListings, onApp
     <BottomSheet visible={visible} onClose={onClose} maxHeight="80%">
         <View style={styles.headerRow}>
           <Text style={styles.title}>Filters</Text>
-          <Pressable onPress={() => onChangeDraft(EMPTY_FILTERS)} hitSlop={8}>
+          <Pressable accessibilityRole="button" onPress={() => onChangeDraft(EMPTY_FILTERS)} hitSlop={8}>
             <Text style={styles.resetText}>Reset</Text>
           </Pressable>
         </View>
@@ -107,7 +107,9 @@ export function FilterSheet({ visible, draft, onChangeDraft, baseListings, onApp
                 const active = draft.conditions.includes(c);
                 return (
                   <Pressable
+                    accessibilityRole="button"
                     key={c}
+                    accessibilityState={{ selected: active }}
                     style={[styles.chip, active ? styles.chipActive : styles.chipInactive]}
                     onPress={() => {
                       selectionChange();
@@ -127,7 +129,9 @@ export function FilterSheet({ visible, draft, onChangeDraft, baseListings, onApp
                 const active = draft.origins.includes(o);
                 return (
                   <Pressable
+                    accessibilityRole="button"
                     key={o}
+                    accessibilityState={{ selected: active }}
                     style={[styles.chip, active ? styles.chipActive : styles.chipInactive]}
                     onPress={() => {
                       selectionChange();
@@ -152,6 +156,7 @@ export function FilterSheet({ visible, draft, onChangeDraft, baseListings, onApp
               </View>
             ) : (
               <Pressable
+                accessibilityRole="button"
                 hitSlop={8}
                 onPress={() => {
                   onClose();
@@ -183,7 +188,7 @@ function createStyles(Colors: ColorPalette) {
   resetText: {
     fontFamily: Fonts.bodyBold,
     fontSize: Type.small,
-    color: Colors.primary,
+    color: Colors.accentText,
   },
   body: {
     gap: Spacing.xl,

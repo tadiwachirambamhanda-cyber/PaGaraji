@@ -31,6 +31,7 @@ function SaveButton({ id }: { id: string }) {
   const saved = useIsSaved(id);
   return (
     <Pressable
+      accessibilityRole="button"
       style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
       accessibilityLabel={saved ? 'Remove from saved' : 'Save listing'}
       hitSlop={8}
@@ -39,7 +40,7 @@ function SaveButton({ id }: { id: string }) {
         toggleSaved(id);
       }}>
       <Pop active={saved}>
-        <HeartIcon size={15} color={saved ? Colors.primary : Colors.ink} filled={saved} />
+        <HeartIcon size={15} color={saved ? Colors.primary : Colors.accentInk} filled={saved} />
       </Pop>
     </Pressable>
   );
@@ -62,6 +63,7 @@ export function ListingCard({ listing, variant = 'compact', half }: ListingCardP
 
   return (
     <Pressable
+      accessibilityRole="link"
       style={({ pressed }) => [styles.card, hero ? styles.cardHero : styles.cardCompact, half ? styles.half : styles.fill, sold && styles.sold, pressed && styles.pressed]}
       onPress={() => router.push(`/listing/${id}`)}>
       <View style={[styles.photo, hero ? styles.photoHero : styles.photoCompact]}>
@@ -79,7 +81,7 @@ export function ListingCard({ listing, variant = 'compact', half }: ListingCardP
           // A stronger trust signal than where it ships from, so it takes the one stamp slot
           // even on the compact cards that otherwise skip the origin stamp entirely.
           <View style={styles.stamp}>
-            <Stamp label="VERIFIED" color={Colors.header} />
+            <Stamp label="VERIFIED" color={Colors.ink} />
           </View>
         ) : (
           hero && (

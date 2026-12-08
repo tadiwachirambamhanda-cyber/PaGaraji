@@ -22,7 +22,9 @@ export function ChipSelect({ options, value, onChange }: ChipSelectProps) {
         const active = value === option.id;
         return (
           <Pressable
+            accessibilityRole="button"
             key={option.id}
+            accessibilityState={{ selected: active }}
             style={[styles.chip, active ? styles.chipActive : styles.chipInactive]}
             onPress={() => {
               selectionChange();

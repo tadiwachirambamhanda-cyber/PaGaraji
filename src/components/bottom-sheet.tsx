@@ -83,7 +83,7 @@ export function BottomSheet({ visible, onClose, children, gap = Spacing.lg, maxH
     <Modal visible={mounted} transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
       <View style={styles.root}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: backdrop }]}>
-          <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Close" onPress={onClose} />
+          <Pressable accessibilityRole="button" style={StyleSheet.absoluteFill} accessibilityLabel="Close" onPress={onClose} />
         </Animated.View>
         <Animated.View
           style={[

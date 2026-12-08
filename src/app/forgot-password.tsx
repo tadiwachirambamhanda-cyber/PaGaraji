@@ -126,6 +126,7 @@ export default function ForgotPasswordScreen() {
 
         {step === 'code' && (
           <Pressable
+            accessibilityRole="button"
             hitSlop={8}
             onPress={() => {
               setStep('email');

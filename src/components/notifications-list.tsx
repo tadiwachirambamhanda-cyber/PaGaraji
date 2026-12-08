@@ -27,7 +27,7 @@ export function NotificationsList({ onSelect }: { onSelect: () => void }) {
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
-          tintColor={Colors.header}
+          tintColor={Colors.ink}
           onRefresh={async () => {
             setRefreshing(true);
             await refreshAll();
@@ -49,7 +49,7 @@ export function NotificationsList({ onSelect }: { onSelect: () => void }) {
         )
       }
       renderItem={({ item }) => (
-        <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={onSelect}>
+        <Pressable accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={onSelect}>
           <View style={styles.rowContent}>
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.body}>{item.body}</Text>

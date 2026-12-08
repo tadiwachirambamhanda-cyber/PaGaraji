@@ -157,6 +157,7 @@ export default function SignInScreen() {
 
         {!creating && (
           <Pressable
+            accessibilityRole="button"
             hitSlop={8}
             onPress={() => router.push({ pathname: '/forgot-password', params: { email: email.trim().toLowerCase() } })}>
             <Text style={styles.link}>Forgot password?</Text>

@@ -62,10 +62,11 @@ export function PhotoPicker({ photos, onChange, max, hint, keep }: PhotoPickerPr
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {photos.map((name, index) => (
           <View key={name} style={styles.tile}>
-            <Pressable style={StyleSheet.absoluteFill} onPress={() => setViewerIndex(index)}>
+            <Pressable accessibilityRole="button" style={StyleSheet.absoluteFill} onPress={() => setViewerIndex(index)}>
               <Image source={{ uri: photoUri(name) }} style={styles.image} contentFit="cover" />
             </Pressable>
             <Pressable
+              accessibilityRole="button"
               style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
               accessibilityLabel="Remove photo"
               hitSlop={8}
@@ -76,12 +77,13 @@ export function PhotoPicker({ photos, onChange, max, hint, keep }: PhotoPickerPr
         ))}
         {photos.length < max && (
           <Pressable
+            accessibilityRole="button"
             style={({ pressed }) => [styles.tile, styles.add, pressed && styles.pressed]}
             disabled={busy}
             accessibilityLabel="Add a photo"
             onPress={chooseSource}>
             {busy ? (
-              <ActivityIndicator color={Colors.header} />
+              <ActivityIndicator color={Colors.ink} />
             ) : (
               <>
                 <Text style={styles.plus}>+</Text>

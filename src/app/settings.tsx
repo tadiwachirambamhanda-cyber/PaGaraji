@@ -50,6 +50,7 @@ function Row({
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   return (
     <Pressable
+      accessibilityRole="button"
       disabled={!onPress}
       style={({ pressed }) => [styles.row, last && styles.rowLast, pressed && styles.rowPressed]}
       onPress={onPress}>
@@ -81,7 +82,7 @@ export default function SettingsScreen() {
                   updateSettings({ haptics: value });
                   if (value) tapLight();
                 }}
-                trackColor={{ true: Colors.header, false: Colors.border }}
+                trackColor={{ true: Colors.primary, false: Colors.border }}
               />
             }
           />
@@ -95,7 +96,7 @@ export default function SettingsScreen() {
                   updateSettings({ themeMode: value ? 'dark' : 'light' });
                   tapLight();
                 }}
-                trackColor={{ true: Colors.header, false: Colors.border }}
+                trackColor={{ true: Colors.primary, false: Colors.border }}
               />
             }
           />

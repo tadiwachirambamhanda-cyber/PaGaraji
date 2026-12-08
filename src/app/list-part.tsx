@@ -287,7 +287,7 @@ export default function ListPartScreen() {
 
         <Button label={busy ? 'One moment…' : editing ? 'Save changes' : 'Post listing'} variant="primary" onPress={handleSubmit} />
         {!approved && !editing && (
-          <Pressable hitSlop={8} onPress={() => router.push('/become-supplier')}>
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/become-supplier')}>
             <Text style={styles.supplierLink}>Selling in bulk, local or overseas? Become a verified supplier</Text>
           </Pressable>
         )}

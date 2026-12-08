@@ -102,7 +102,7 @@ export default function ActivityScreen() {
         subtitle={subtitle}
         top={
           <View style={styles.topRow}>
-            <Pressable accessibilityLabel="Menu" hitSlop={8} onPress={() => { tapLight(); openSidebar(); }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Menu" hitSlop={8} onPress={() => { tapLight(); openSidebar(); }}>
               <View style={styles.menuAvatar}>
                 <Text style={styles.menuAvatarText}>{initialsOf(profile.name)}</Text>
               </View>

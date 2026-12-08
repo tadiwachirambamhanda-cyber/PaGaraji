@@ -45,6 +45,7 @@ export function SearchBar({
       />
       {onFilterPress && (
         <Pressable
+          accessibilityRole="button"
           style={({ pressed }) => [styles.filterButton, pressed && styles.pressed]}
           accessibilityLabel="Filter results"
           hitSlop={8}

@@ -22,7 +22,9 @@ export function SegmentedControl<T extends string>({ options, value, onChange, c
         const active = option === value;
         return (
           <Pressable
+            accessibilityRole="button"
             key={option}
+            accessibilityState={{ selected: active }}
             style={[styles.option, compact ? styles.optionCompact : styles.optionFill, active ? styles.optionActive : styles.optionInactive]}
             onPress={() => {
               selectionChange();

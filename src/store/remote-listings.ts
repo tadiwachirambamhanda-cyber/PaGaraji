@@ -62,6 +62,7 @@ let listings: Listing[] = [];
 // No backend configured means there's nothing to wait for — start "hydrated" so an
 // on-device-only build doesn't get stuck showing a loading state forever.
 let hydrated = supabase === null;
+let failed = false;
 const listeners = new Set<() => void>();
 
 function emitChange() {
@@ -79,6 +80,7 @@ export async function refreshRemoteListings(): Promise<void> {
     supabase.from('seller_ratings').select('seller_id, avg_rating, review_count'),
   ]);
   hydrated = true;
+  failed = Boolean(listingsResult.error || !listingsResult.data);
   if (listingsResult.error || !listingsResult.data) {
     emitChange();
     return;
@@ -115,4 +117,9 @@ export function useRemoteListings() {
 /** False until the first fetch (success or failure) resolves — use to avoid flashing an empty state. */
 export function useRemoteListingsHydrated() {
   return useSyncExternalStore(subscribe, () => hydrated);
+}
+
+/** True when the last fetch couldn't reach the server, so an empty list doesn't mean there are no parts. */
+export function useRemoteListingsFailed() {
+  return useSyncExternalStore(subscribe, () => failed);
 }

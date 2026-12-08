@@ -2,6 +2,7 @@ import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-
 import { useCallback, useEffect, useState, useMemo } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '@/components/button';
 import { CategoryTabs } from '@/components/category-tabs';
 import { applyFilters, EMPTY_FILTERS, FilterSheet, isFiltersActive, type Filters } from '@/components/filter-sheet';
 import { BellIcon, ChevronDownIcon, LocationIcon, PlusIcon } from '@/components/icons';
@@ -17,7 +18,7 @@ import { ToggleChip } from '@/components/toggle-chip';
 import { categories } from '@/data/categories';
 import { tapLight } from '@/lib/haptics';
 import { refreshAll } from '@/lib/refresh';
-import { useRemoteListingsHydrated } from '@/store/remote-listings';
+import { useRemoteListingsFailed, useRemoteListingsHydrated } from '@/store/remote-listings';
 import { useAllListings } from '@/store/my-listings';
 import { useOpenRequests } from '@/store/open-requests';
 import { initialsOf, saveProfile, useProfile } from '@/store/profile';
@@ -49,6 +50,7 @@ export default function HomeScreen() {
   const [draftFilters, setDraftFilters] = useState<Filters>(EMPTY_FILTERS);
   const listings = useAllListings();
   const listingsHydrated = useRemoteListingsHydrated();
+  const listingsFailed = useRemoteListingsFailed();
   const openRequests = useOpenRequests();
 
   useEffect(() => {
@@ -101,7 +103,7 @@ export default function HomeScreen() {
         columnWrapperStyle={styles.gridRow}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={refreshing} tintColor={Colors.header} onRefresh={handleRefresh} />}
+        refreshControl={<RefreshControl refreshing={refreshing} tintColor={Colors.ink} onRefresh={handleRefresh} />}
         ListHeaderComponent={
           <>
             <PageHeader
@@ -110,6 +112,7 @@ export default function HomeScreen() {
               top={
                 <View style={styles.topRow}>
                   <Pressable
+                    accessibilityRole="button"
                     accessibilityLabel="Refresh"
                     hitSlop={10}
                     onPress={() => {
@@ -119,18 +122,19 @@ export default function HomeScreen() {
                     <Logo size={20} />
                   </Pressable>
                   <View style={styles.topRowRight}>
-                    <Pressable style={styles.location} hitSlop={8} onPress={() => setLocationVisible(true)}>
-                      <LocationIcon size={16} color={Colors.header} />
+                    <Pressable accessibilityRole="button" style={styles.location} hitSlop={8} onPress={() => setLocationVisible(true)}>
+                      <LocationIcon size={16} color={Colors.ink} />
                       <Text style={styles.locationText}>{profile.city}</Text>
-                      <ChevronDownIcon size={13} color={Colors.header} />
+                      <ChevronDownIcon size={13} color={Colors.ink} />
                     </Pressable>
                     <Pressable
+                      accessibilityRole="button"
                       accessibilityLabel="Notifications"
                       hitSlop={10}
                       onPress={() => router.push('/(tabs)/activity?mode=matches')}>
                       <BellIcon size={22} color={Colors.ink} />
                     </Pressable>
-                    <Pressable accessibilityLabel="Menu" hitSlop={8} onPress={() => { tapLight(); openSidebar(); }}>
+                    <Pressable accessibilityRole="button" accessibilityLabel="Menu" hitSlop={8} onPress={() => { tapLight(); openSidebar(); }}>
                       <View style={styles.menuAvatar}>
                         <Text style={styles.menuAvatarText}>{initialsOf(profile.name)}</Text>
                       </View>
@@ -169,7 +173,7 @@ export default function HomeScreen() {
                     }}
                   />
                 ))}
-                <Pressable hitSlop={8} onPress={clearRecentSearches}>
+                <Pressable accessibilityRole="button" hitSlop={8} onPress={clearRecentSearches}>
                   <Text style={styles.link}>Clear</Text>
                 </Pressable>
               </View>
@@ -185,7 +189,7 @@ export default function HomeScreen() {
             </View>
 
             <View style={styles.controls}>
-              <Pressable hitSlop={8} onPress={() => setSortVisible(true)}>
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setSortVisible(true)}>
                 <Text style={styles.link}>
                   {sorted.length} {sorted.length === 1 ? 'part' : 'parts'} · {SORT_SHORT[sort]}
                 </Text>
@@ -194,7 +198,15 @@ export default function HomeScreen() {
           </>
         }
         ListEmptyComponent={
-          listingsHydrated ? (
+          listingsHydrated && listingsFailed ? (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyTitle}>Can’t connect right now</Text>
+              <Text style={styles.emptyText}>Check your internet, then try again.</Text>
+              <View style={styles.retry}>
+                <Button label={refreshing ? 'One moment…' : 'Try again'} variant="outline" onPress={handleRefresh} />
+              </View>
+            </View>
+          ) : listingsHydrated ? (
             <View style={styles.emptyState}>
               <Text style={styles.emptyTitle}>Nothing here yet</Text>
               <Text style={styles.emptyText}>Try another category or fewer filters.</Text>
@@ -209,6 +221,7 @@ export default function HomeScreen() {
       />
 
       <Pressable
+        accessibilityRole="button"
         style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}
         accessibilityLabel="Post a request or a listing"
         onPress={() => {
@@ -353,6 +366,11 @@ function createStyles(Colors: ColorPalette) {
     fontSize: Type.small,
     lineHeight: 19,
     color: Colors.muted,
+  },
+  // Content-width, so the floating + never sits on top of it.
+  retry: {
+    alignSelf: 'flex-start',
+    marginTop: Spacing.sm,
   },
   fab: {
     position: 'absolute',

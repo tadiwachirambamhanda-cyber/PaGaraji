@@ -144,7 +144,7 @@ export default function ListingDetailScreen() {
               style={StyleSheet.absoluteFill}
               onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}>
               {sources.map((source, index) => (
-                <Pressable key={index} onPress={() => setViewerIndex(index)}>
+                <Pressable accessibilityRole="button" key={index} onPress={() => setViewerIndex(index)}>
                   <Image source={source} style={{ width, height: 300 }} contentFit="cover" />
                 </Pressable>
               ))}
@@ -170,6 +170,7 @@ export default function ListingDetailScreen() {
             )}
           </View>
           <Pressable
+            accessibilityRole="button"
             style={({ pressed }) => [
               styles.roundButton,
               { top: insets.top + Spacing.sm, left: Spacing.lg },
@@ -181,6 +182,7 @@ export default function ListingDetailScreen() {
             <ArrowLeftIcon size={20} color={Colors.ink} />
           </Pressable>
           <Pressable
+            accessibilityRole="button"
             style={({ pressed }) => [
               styles.roundButton,
               { top: insets.top + Spacing.sm, right: Spacing.lg },
@@ -208,6 +210,7 @@ export default function ListingDetailScreen() {
             <Text style={styles.soldNote}>Marked as sold. Buyers can’t see this listing.</Text>
           ) : (
             <Pressable
+              accessibilityRole="button"
               style={({ pressed }) => [styles.shareLink, pressed && styles.deletePressed]}
               hitSlop={8}
               onPress={shareOnWhatsApp}>
@@ -260,6 +263,7 @@ export default function ListingDetailScreen() {
 
           {isOwn && (
             <Pressable
+              accessibilityRole="button"
               style={({ pressed }) => [styles.deleteLink, pressed && styles.deletePressed]}
               hitSlop={8}
               onPress={confirmDelete}>
@@ -295,7 +299,7 @@ export default function ListingDetailScreen() {
                 <Button
                   label="WhatsApp"
                   variant="whatsapp"
-                  icon={<ChatIcon size={19} color="#FFFFFF" />}
+                  icon={<ChatIcon size={19} color={Colors.accentInk} />}
                   onPress={openWhatsApp}
                 />
               </View>

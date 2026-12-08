@@ -37,14 +37,16 @@ export function SortSheet({ visible, value, onSelect, onClose }: SortSheetProps)
         const active = key === value;
         return (
           <Pressable
+            accessibilityRole="button"
             key={key}
+            accessibilityState={{ selected: active }}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
             onPress={() => {
               selectionChange();
               onSelect(key);
             }}>
             <Text style={[styles.label, active && styles.labelActive]}>{SORT_LABELS[key]}</Text>
-            {active && <CheckIcon size={18} color={Colors.header} />}
+            {active && <CheckIcon size={18} color={Colors.ink} />}
           </Pressable>
         );
       })}

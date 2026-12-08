@@ -21,6 +21,7 @@ function ConversationRow({ item }: { item: ConversationSummary }) {
 
   return (
     <Pressable
+      accessibilityRole="button"
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
       onPress={() => router.push(`/chat/${item.id}`)}>
       <View style={styles.avatar}>
@@ -63,7 +64,7 @@ export function ChatsList() {
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
-          tintColor={Colors.header}
+          tintColor={Colors.ink}
           onRefresh={async () => {
             setRefreshing(true);
             await refreshConversations();

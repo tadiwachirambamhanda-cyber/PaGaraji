@@ -77,11 +77,11 @@ export function LocationPickerMap({ value, onChange }: LocationPickerMapProps) {
 
   return (
     <>
-      <Pressable style={({ pressed }) => [styles.row, pressed && styles.rowPressed]} onPress={() => setSheetOpen(true)}>
-        <LocationIcon size={16} color={Colors.header} />
+      <Pressable accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.rowPressed]} onPress={() => setSheetOpen(true)}>
+        <LocationIcon size={16} color={Colors.ink} />
         <Text style={styles.rowText}>{value ? 'Pin added — tap to change' : 'Add a pin (optional)'}</Text>
         {value && (
-          <Pressable hitSlop={8} onPress={() => onChange(null)}>
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => onChange(null)}>
             <Text style={styles.remove}>Remove</Text>
           </Pressable>
         )}

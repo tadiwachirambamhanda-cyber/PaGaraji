@@ -18,6 +18,7 @@ export function Button({ label, onPress, variant = 'primary', icon }: ButtonProp
   const { styles, variantStyles, variantLabelStyles } = useMemo(() => createStyles(Colors), [Colors]);
   return (
     <Pressable
+      accessibilityRole="button"
       style={({ pressed }) => [
         styles.base,
         variantStyles[variant],
@@ -73,7 +74,7 @@ function createStyles(Colors: ColorPalette) {
     // dark mode and would wash out against the still-orange fill).
     secondary: { color: Colors.accentInk },
     outline: { color: Colors.ink },
-    whatsapp: { color: '#FFFFFF' },
+    whatsapp: { color: Colors.accentInk },
   });
 
   return { styles, variantStyles, variantLabelStyles };

@@ -23,6 +23,7 @@ export function ScreenHeader({ title, subtitle, right }: ScreenHeaderProps) {
     <View style={[styles.wrap, { paddingTop: insets.top + Spacing.sm }]}>
       <View style={styles.row}>
         <Pressable
+          accessibilityRole="button"
           style={({ pressed }) => [styles.back, pressed && styles.pressed]}
           accessibilityLabel="Go back"
           hitSlop={8}

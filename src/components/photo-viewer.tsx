@@ -48,7 +48,7 @@ export function PhotoViewer({ sources, index, onClose }: PhotoViewerProps) {
           ) : (
             <View />
           )}
-          <Pressable style={({ pressed }) => [styles.close, pressed && styles.pressed]} accessibilityLabel="Close photo" hitSlop={8} onPress={onClose}>
+          <Pressable accessibilityRole="button" style={({ pressed }) => [styles.close, pressed && styles.pressed]} accessibilityLabel="Close photo" hitSlop={8} onPress={onClose}>
             <Text style={styles.closeText}>✕</Text>
           </Pressable>
         </View>

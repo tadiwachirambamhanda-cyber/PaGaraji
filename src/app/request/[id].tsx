@@ -38,8 +38,8 @@ import { initialsOf } from '@/store/profile';
 import { Fonts, Radii, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
 function statusColor(status: 'Open' | 'Matched' | 'Closed', Colors: ColorPalette) {
-  if (status === 'Open') return Colors.header;
-  if (status === 'Matched') return Colors.primary;
+  if (status === 'Open') return Colors.ink;
+  if (status === 'Matched') return Colors.accentText;
   return Colors.muted;
 }
 
@@ -130,7 +130,7 @@ function OfferCard({
             onChangeText={setCounterPrice}
             autoFocus
           />
-          <Pressable style={({ pressed }) => [styles.counterSend, pressed && styles.pressed]} onPress={sendCounter}>
+          <Pressable accessibilityRole="button" style={({ pressed }) => [styles.counterSend, pressed && styles.pressed]} onPress={sendCounter}>
             <Text style={styles.counterSendText}>{countering ? '…' : 'Send'}</Text>
           </Pressable>
         </View>
@@ -139,7 +139,7 @@ function OfferCard({
           <View style={styles.offerAcceptFlex}>
             <Button label={accepting ? 'One moment…' : 'Accept offer'} variant="primary" onPress={onAccept} />
           </View>
-          <Pressable style={({ pressed }) => [styles.counterLink, pressed && styles.pressed]} onPress={() => setCounterOpen(true)}>
+          <Pressable accessibilityRole="button" style={({ pressed }) => [styles.counterLink, pressed && styles.pressed]} onPress={() => setCounterOpen(true)}>
             <Text style={styles.counterLinkText}>Counter</Text>
           </Pressable>
         </View>
@@ -363,7 +363,7 @@ export default function RequestDetailScreen() {
                 onPress={completeMatchConfirmed}
               />
             </View>
-            <Pressable hitSlop={8} onPress={confirmCancelMatch} disabled={cancelling}>
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={confirmCancelMatch} disabled={cancelling}>
               <Text style={styles.withdrawText}>{cancelling ? '…' : 'Cancel'}</Text>
             </Pressable>
           </View>
@@ -389,7 +389,7 @@ export default function RequestDetailScreen() {
         {photoSources.length > 0 && (
           <View style={styles.thumbs}>
             {photoSources.map((source, index) => (
-              <Pressable key={index} style={({ pressed }) => [styles.thumb, pressed && styles.pressed]} onPress={() => setViewerIndex(index)}>
+              <Pressable accessibilityRole="button" key={index} style={({ pressed }) => [styles.thumb, pressed && styles.pressed]} onPress={() => setViewerIndex(index)}>
                 <Image source={source} style={styles.thumbImage} contentFit="cover" />
               </Pressable>
             ))}
@@ -446,7 +446,7 @@ export default function RequestDetailScreen() {
               </Text>
             </View>
             {myOffer.status === 'pending' && (
-              <Pressable style={({ pressed }) => [styles.withdrawLink, pressed && styles.pressed]} onPress={withdraw}>
+              <Pressable accessibilityRole="button" style={({ pressed }) => [styles.withdrawLink, pressed && styles.pressed]} onPress={withdraw}>
                 <Text style={styles.withdrawText}>Withdraw offer</Text>
               </Pressable>
             )}
@@ -455,7 +455,7 @@ export default function RequestDetailScreen() {
                 <View style={styles.offerAcceptFlex}>
                   <Button label={respondingToCounter ? 'One moment…' : 'Accept counter'} variant="primary" onPress={() => respondToCounter(true)} />
                 </View>
-                <Pressable style={({ pressed }) => [styles.counterLink, pressed && styles.pressed]} onPress={() => respondToCounter(false)}>
+                <Pressable accessibilityRole="button" style={({ pressed }) => [styles.counterLink, pressed && styles.pressed]} onPress={() => respondToCounter(false)}>
                   <Text style={styles.counterLinkText}>Decline</Text>
                 </Pressable>
               </View>

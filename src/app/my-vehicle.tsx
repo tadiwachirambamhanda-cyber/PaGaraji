@@ -78,7 +78,7 @@ export default function MyVehicleScreen() {
 
         <Button label={existing ? 'Save changes' : 'Save vehicle'} variant="primary" onPress={handleSave} />
         {existing && (
-          <Pressable hitSlop={8} onPress={handleRemove}>
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={handleRemove}>
             <Text style={styles.remove}>Remove vehicle</Text>
           </Pressable>
         )}
