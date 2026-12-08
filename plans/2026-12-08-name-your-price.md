@@ -56,6 +56,10 @@ None open. The decisions above can be changed before /build.
 ## Changes from the plan
 - The new fonts and colours apply to the whole app at once, because they live in one shared file. Only Home and Offers get new layouts. This replaces the first "Not doing" line and avoids a mixed-looking app (agreed with the user on 2026-12-08).
 - Big Shoulders, the old heading font, is removed.
+- `createRequest` now gives back the new request's id, so Home can open it (`src/lib/request-actions.ts`, `src/store/my-requests.ts`).
+- The welcome screen's "Start browsing" button says "Find a part", because Home is no longer the browsing screen.
+- The striped tape under the old Home header is removed, since nothing uses it now.
+- The tab bar takes the card colour, so it joins up with the new Home sheet.
 
 ## Ideas for later
 - On Android, Post, chat and the other forms can sit under the keyboard: Expo's current guide says the keyboard setting must be on for Android too, and those screens only set it for iPhone.

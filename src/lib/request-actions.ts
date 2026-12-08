@@ -25,7 +25,7 @@ export type NewRequestFields = {
   longitude?: number;
 };
 
-/** Every action returns an error message to show, or null on success. */
+/** Every action below returns an error message to show, or null on success. */
 type Outcome = Promise<string | null>;
 
 async function currentUserId(): Promise<string | null> {
@@ -34,24 +34,21 @@ async function currentUserId(): Promise<string | null> {
   return data.session?.user.id ?? null;
 }
 
-/** Saves a request to your account (or to this phone when there is no backend). */
-export async function createRequest(input: NewRequestFields): Outcome {
-  if (!backendEnabled) {
-    addRequest(input);
-    return null;
-  }
-  if (!supabase) return 'Couldn’t reach the server. Try again.';
+/** Saves a request to your account (or to this phone when there is no backend). Gives back its id. */
+export async function createRequest(input: NewRequestFields): Promise<{ id: string } | { error: string }> {
+  if (!backendEnabled) return { id: addRequest(input) };
+  if (!supabase) return { error: 'Couldn’t reach the server. Try again.' };
   const userId = await currentUserId();
-  if (!userId) return 'Sign in to post a request.';
+  if (!userId) return { error: 'Sign in to post a request.' };
 
   let paths: string[] = [];
   try {
     paths = await uploadRequestPhotos(userId, input.photos);
   } catch {
-    return 'Couldn’t upload your photos. Check your connection and try again.';
+    return { error: 'Couldn’t upload your photos. Check your connection and try again.' };
   }
 
-  const { error } = await supabase.from('requests').insert({
+  const row = {
     user_id: userId,
     part_name: input.partName,
     vehicle: input.vehicle,
@@ -62,14 +59,15 @@ export async function createRequest(input: NewRequestFields): Outcome {
     budget: input.budget ?? null,
     latitude: input.latitude ?? null,
     longitude: input.longitude ?? null,
-  });
+  };
+  const { data, error } = await supabase.from('requests').insert(row).select('id').single();
   if (error) {
     await removeRequestPhotos(paths);
-    return error.message;
+    return { error: error.message };
   }
   deletePhotos(input.photos); // the on-device copies are no longer needed
   await refreshRemoteRequests();
-  return null;
+  return { id: data.id as string };
 }
 
 /** Open <-> Closed for a plain request. A Matched one closes instead of reopening —

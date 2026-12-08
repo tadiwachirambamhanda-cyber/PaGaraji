@@ -68,7 +68,9 @@ export function resetRequests() {
 }
 
 export function addRequest(input: Omit<PartRequest, 'id' | 'createdAt' | 'status'>) {
-  commit([{ ...input, id: `req-${Date.now()}`, createdAt: Date.now(), status: 'Open' }, ...requests]);
+  const id = `req-${Date.now()}`;
+  commit([{ ...input, id, createdAt: Date.now(), status: 'Open' }, ...requests]);
+  return id;
 }
 
 export function toggleRequestStatus(id: string) {
