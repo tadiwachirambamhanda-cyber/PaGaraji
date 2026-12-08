@@ -77,6 +77,7 @@ export default function SettingsScreen() {
             label="Haptic feedback"
             right={
               <Switch
+                accessibilityLabel="Haptic feedback"
                 value={settings.haptics}
                 onValueChange={(value) => {
                   updateSettings({ haptics: value });
@@ -91,6 +92,7 @@ export default function SettingsScreen() {
             last
             right={
               <Switch
+                accessibilityLabel="Dark mode"
                 value={settings.themeMode === 'dark'}
                 onValueChange={(value) => {
                   updateSettings({ themeMode: value ? 'dark' : 'light' });
