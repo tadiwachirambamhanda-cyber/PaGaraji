@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BottomSheet } from '@/components/bottom-sheet';
 import { CheckIcon, ChevronDownIcon, LocationIcon } from '@/components/icons';
@@ -10,7 +10,8 @@ import { selectionChange, tapLight } from '@/lib/haptics';
 import { useDeviceLocation } from '@/lib/location';
 import { useReducedMotion } from '@/lib/reduced-motion';
 import type { PartRequest } from '@/store/my-requests';
-import { Fonts, Radii, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { useSettings } from '@/store/settings';
+import { Fonts, Shadows, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
 // react-native-maps has no web renderer — only require it off web, so the web
 // bundle never tries to load the native module at all.
@@ -27,13 +28,16 @@ type HomeMapProps = {
   listings: Listing[];
   /** Other people's open requests — shown as a distinct pin, tap to go offer on one. */
   requests?: PartRequest[];
-  height: number;
+  /** Space taken by what floats over the map, so its own controls stay clear of it. */
+  topInset: number;
+  bottomInset: number;
 };
 
-/** Nearby-sellers-and-requests map for Home. A static, honestly-labeled placeholder on web. */
-export function HomeMap({ listings, requests = [], height }: HomeMapProps) {
+/** Nearby-sellers-and-requests map that fills Home, behind the request sheet. A static, honestly-labeled placeholder on web. */
+export function HomeMap({ listings, requests = [], topInset, bottomInset }: HomeMapProps) {
   const Colors = useColors();
   const reduceMotion = useReducedMotion();
+  const { themeMode } = useSettings();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   const router = useRouter();
   const { coordinate } = useDeviceLocation();
@@ -72,7 +76,7 @@ export function HomeMap({ listings, requests = [], height }: HomeMapProps) {
 
   if (Platform.OS === 'web' || !Maps) {
     return (
-      <View style={[styles.wrap, { height }]}>
+      <View style={[styles.wrap, { paddingTop: topInset, paddingBottom: bottomInset }]}>
         <View style={styles.webFallback}>
           <Text style={styles.webFallbackTitle}>Map view</Text>
           <Text style={styles.webFallbackText}>Open PaGaraji on your phone to see sellers and requests plotted near you.</Text>
@@ -85,15 +89,15 @@ export function HomeMap({ listings, requests = [], height }: HomeMapProps) {
   const { Marker, PROVIDER_DEFAULT } = Maps;
 
   return (
-    <View style={[styles.wrap, { height }]}>
+    <View style={styles.wrap}>
       <MapView
         ref={mapRef}
         style={StyleSheet.absoluteFill}
         provider={PROVIDER_DEFAULT}
-        // The Workshop mock's map is a dark charcoal panel with orange hatching, not a real
-        // geographic map — MapKit's own dark mode is the closest real-map equivalent: a dark
-        // basemap that lets our orange/white pins read as the only strong color on screen.
-        userInterfaceStyle={Platform.OS === 'ios' ? 'dark' : undefined}
+        userInterfaceStyle={themeMode === 'dark' ? 'dark' : 'light'}
+        // Centres the map on the part you can see, above the sheet.
+        mapPadding={{ top: topInset, right: 0, bottom: bottomInset, left: 0 }}
+        onPress={() => Keyboard.dismiss()}
         initialRegion={{ ...coordinate, latitudeDelta: 0.35, longitudeDelta: 0.35 }}
         showsUserLocation
         showsMyLocationButton={false}
@@ -107,7 +111,9 @@ export function HomeMap({ listings, requests = [], height }: HomeMapProps) {
               tapLight();
               router.push(`/listing/${listing.id}`);
             }}>
-            <View style={styles.pin} />
+            <View style={styles.pin}>
+              <Text style={styles.pinText}>${listing.price}</Text>
+            </View>
           </Marker>
         ))}
         {requestPins.map(({ request, coordinate: pin }) => (
@@ -118,20 +124,24 @@ export function HomeMap({ listings, requests = [], height }: HomeMapProps) {
               tapLight();
               router.push(`/request/${request.id}`);
             }}>
-            <View style={styles.requestPin} />
+            <View style={[styles.pin, styles.requestPin]}>
+              <Text style={[styles.pinText, styles.requestPinText]}>{request.budget !== undefined ? `Wants $${request.budget}` : 'Wanted'}</Text>
+            </View>
           </Marker>
         ))}
       </MapView>
 
       <Pressable
         accessibilityRole="button"
-        style={({ pressed }) => [styles.filterPill, pressed && styles.recenterPressed]}
+        accessibilityLabel={`Show on map: ${filter}`}
+        hitSlop={4}
+        style={({ pressed }) => [styles.filterPill, { bottom: bottomInset + Spacing.md }, pressed && styles.recenterPressed]}
         onPress={() => {
           tapLight();
           setFilterSheetVisible(true);
         }}>
         <Text style={styles.filterPillText}>{filter}</Text>
-        <ChevronDownIcon size={11} color={Colors.accent} />
+        <ChevronDownIcon size={11} color={Colors.ink} />
       </Pressable>
 
       <BottomSheet visible={filterSheetVisible} onClose={() => setFilterSheetVisible(false)} gap={Spacing.xs}>
@@ -158,13 +168,14 @@ export function HomeMap({ listings, requests = [], height }: HomeMapProps) {
 
       <Pressable
         accessibilityRole="button"
-        style={({ pressed }) => [styles.recenter, pressed && styles.recenterPressed]}
+        hitSlop={4}
+        style={({ pressed }) => [styles.recenter, { bottom: bottomInset + Spacing.md }, pressed && styles.recenterPressed]}
         accessibilityLabel="Center on your location"
         onPress={() => {
           tapLight();
           mapRef.current?.animateToRegion({ ...coordinate, latitudeDelta: 0.35, longitudeDelta: 0.35 }, reduceMotion ? 0 : 300);
         }}>
-        <LocationIcon size={17} color={Colors.accent} />
+        <LocationIcon size={17} color={Colors.ink} />
       </Pressable>
     </View>
   );
@@ -173,50 +184,45 @@ export function HomeMap({ listings, requests = [], height }: HomeMapProps) {
 function createStyles(Colors: ColorPalette) {
   return StyleSheet.create({
   wrap: {
-    marginHorizontal: Spacing.xl,
-    borderRadius: Radii.md,
-    overflow: 'hidden',
+    ...StyleSheet.absoluteFill,
     backgroundColor: Colors.cardImage,
   },
   pin: {
-    width: 14,
-    height: 14,
-    borderRadius: 4,
-    backgroundColor: Colors.accent,
+    backgroundColor: Colors.tagInk,
     borderWidth: 2,
-    borderColor: Colors.ink,
-    transform: [{ rotate: '45deg' }],
+    borderColor: '#FFFFFF',
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
   },
-  // Round, not diamond — a request "wants this" pin reads differently from a
-  // listing "has this" pin at a glance.
+  pinText: {
+    fontFamily: Fonts.headingBold,
+    fontSize: Type.small,
+    color: '#FFFFFF',
+  },
+  // Orange, so "wants this" reads differently from a dark "has this" price at a glance.
   requestPin: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: Colors.card,
-    borderWidth: 2.5,
-    borderColor: Colors.ink,
+    backgroundColor: Colors.accent,
+  },
+  requestPinText: {
+    color: Colors.accentInk,
   },
   filterPill: {
     position: 'absolute',
-    top: Spacing.md,
-    left: Spacing.md,
+    left: Spacing.lg,
+    height: 38,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: Colors.header,
-    borderWidth: 1.5,
-    borderColor: Colors.accent,
-    borderRadius: Radii.chip,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    gap: 6,
+    backgroundColor: Colors.card,
+    borderRadius: 19,
+    paddingHorizontal: 14,
+    ...Shadows.md,
   },
   filterPillText: {
     fontFamily: Fonts.bodyBold,
-    fontSize: Type.caption,
-    color: Colors.accent,
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    fontSize: Type.small,
+    color: Colors.ink,
   },
   sheetTitle: {
     fontFamily: Fonts.headingBold,
@@ -243,16 +249,14 @@ function createStyles(Colors: ColorPalette) {
   },
   recenter: {
     position: 'absolute',
-    right: Spacing.md,
-    bottom: Spacing.md,
+    right: Spacing.lg,
     width: 38,
     height: 38,
-    borderRadius: Radii.sm,
-    backgroundColor: Colors.header,
-    borderWidth: 1.5,
-    borderColor: Colors.accent,
+    borderRadius: 19,
+    backgroundColor: Colors.card,
     alignItems: 'center',
     justifyContent: 'center',
+    ...Shadows.md,
   },
   recenterPressed: {
     opacity: 0.75,

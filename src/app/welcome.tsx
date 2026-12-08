@@ -61,7 +61,7 @@ export default function WelcomeScreen() {
       </View>
 
       <View style={styles.actions}>
-        <Button label="Start browsing" variant="primary" onPress={() => finish('/')} />
+        <Button label="Find a part" variant="primary" onPress={() => finish('/')} />
         <Button label="I want to sell parts" variant="outline" onPress={() => finish('/post?view=sell')} />
       </View>
     </ScrollView>

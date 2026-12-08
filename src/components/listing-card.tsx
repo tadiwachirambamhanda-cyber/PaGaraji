@@ -182,7 +182,7 @@ function createStyles(Colors: ColorPalette) {
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: 'rgba(247,241,227,0.94)',
+    backgroundColor: 'rgba(255,255,255,0.94)',
     alignItems: 'center',
     justifyContent: 'center',
   },

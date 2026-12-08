@@ -93,6 +93,10 @@ export function AppSidebar() {
         <Stitch />
 
         <View>
+          <MenuRow label="Sell a part" onPress={() => go('/post?view=sell')} />
+          <Stitch color={Colors.muted} thickness={1} />
+          <MenuRow label="Open requests" onPress={() => go('/post?view=browse')} />
+          <Stitch color={Colors.muted} thickness={1} />
           <MenuRow label="Past deals" onPress={() => go('/(tabs)/activity?mode=deals')} />
           <Stitch color={Colors.muted} thickness={1} />
           <MenuRow

@@ -80,13 +80,13 @@ function createStyles(Colors: ColorPalette) {
   counter: {
     fontFamily: Fonts.bodyBold,
     fontSize: Type.small,
-    color: '#F2ECDF',
+    color: '#F1F2F0',
   },
   close: {
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: 'rgba(247,241,227,0.94)',
+    backgroundColor: 'rgba(255,255,255,0.94)',
     alignItems: 'center',
     justifyContent: 'center',
   },

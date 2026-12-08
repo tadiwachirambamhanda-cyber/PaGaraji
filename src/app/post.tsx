@@ -256,7 +256,7 @@ export default function PostScreen() {
   const Colors = useColors();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   const router = useRouter();
-  const params = useLocalSearchParams<{ view?: string; partName?: string }>();
+  const params = useLocalSearchParams<{ view?: string; partName?: string; vehicle?: string; budget?: string }>();
   const [mode, setMode] = useState<Mode>('new');
   const demandCount = useSellerDemandRequestIds().size;
   const [partName, setPartName] = useState('');
@@ -289,13 +289,16 @@ export default function PostScreen() {
   }, [categoryId]);
 
   useEffect(() => {
-    if (params.partName) {
-      // "Post this again" from Deal History — a one-shot prefill, same pattern as `view` below.
+    if (params.partName || params.vehicle || params.budget) {
+      // "Post this again" from Deal History, or "Add photos or details" from Home — a one-shot
+      // prefill, same pattern as `view` below.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPartName(params.partName);
-      router.setParams({ partName: undefined });
+      if (params.partName) setPartName(params.partName);
+      if (params.vehicle) setVehicle(params.vehicle);
+      if (params.budget) setBudget(params.budget);
+      router.setParams({ partName: undefined, vehicle: undefined, budget: undefined });
     }
-  }, [params.partName, router]);
+  }, [params.partName, params.vehicle, params.budget, router]);
 
   useEffect(() => {
     if (params.view === 'sell' || params.view === 'browse') {
@@ -321,7 +324,7 @@ export default function PostScreen() {
     }
     setBusy(true);
     const budgetValue = Number(budget);
-    const problem = await createRequest({
+    const result = await createRequest({
       partName: partName.trim(),
       vehicle: vehicle.trim(),
       source,
@@ -333,8 +336,8 @@ export default function PostScreen() {
       longitude: pin?.longitude,
     });
     setBusy(false);
-    if (problem) {
-      showAlert('Couldn’t post your request', problem);
+    if ('error' in result) {
+      showAlert('Couldn’t post your request', result.error);
       return;
     }
     success();
