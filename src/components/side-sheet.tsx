@@ -51,32 +51,35 @@ export function SideSheet({ visible, onClose, children }: SideSheetProps) {
     }
   }, [visible, panelWidth, translateX, backdrop, reduceMotion]);
 
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onPanResponderMove: (_, g) => {
-          if (g.dx < 0) {
-            translateX.setValue(g.dx);
-            backdrop.setValue(Math.max(0, 1 - Math.abs(g.dx) / panelWidth));
-          }
-        },
-        onPanResponderRelease: (_, g) => {
-          if (g.dx < -80 || g.vx < -0.9) {
-            onClose();
-          } else if (reduceMotion) {
-            translateX.setValue(0);
-            backdrop.setValue(1);
-          } else {
-            Animated.parallel([
-              Animated.spring(translateX, { toValue: 0, speed: 20, bounciness: 4, useNativeDriver: true }),
-              Animated.timing(backdrop, { toValue: 1, duration: 150, useNativeDriver: true }),
-            ]).start();
-          }
-        },
-      }),
-    [onClose, translateX, backdrop, panelWidth, reduceMotion],
-  );
+  const pan = useMemo(() => {
+    const settle = () => {
+      if (reduceMotion) {
+        translateX.setValue(0);
+        backdrop.setValue(1);
+        return;
+      }
+      Animated.parallel([
+        Animated.spring(translateX, { toValue: 0, speed: 20, bounciness: 4, useNativeDriver: true }),
+        Animated.timing(backdrop, { toValue: 1, duration: 150, useNativeDriver: true }),
+      ]).start();
+    };
+    return PanResponder.create({
+      // Take over only a clear swipe to the left, wherever it starts. Taps still reach the
+      // rows, and up and down still scrolls the list.
+      onMoveShouldSetPanResponderCapture: (_, g) => g.dx < -12 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderMove: (_, g) => {
+        const dx = Math.min(g.dx, 0);
+        translateX.setValue(dx);
+        backdrop.setValue(Math.max(0, 1 + dx / panelWidth));
+      },
+      onPanResponderRelease: (_, g) => {
+        if (g.dx < -80 || g.vx < -0.9) onClose();
+        else settle();
+      },
+      onPanResponderTerminate: settle,
+    });
+  }, [onClose, translateX, backdrop, panelWidth, reduceMotion]);
 
   return (
     <Modal visible={mounted} transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
