@@ -1,9 +1,10 @@
 // Keeps listings, requests and supplier status fresh whenever the app returns to the foreground.
 import '@/lib/refresh';
 
+import { Archivo_600SemiBold, Archivo_700Bold, Archivo_800ExtraBold } from '@expo-google-fonts/archivo';
 import { ArchivoBlack_400Regular } from '@expo-google-fonts/archivo-black';
 import { Barlow_400Regular, Barlow_500Medium, Barlow_700Bold } from '@expo-google-fonts/barlow';
-import { BigShoulders_600SemiBold, BigShoulders_700Bold } from '@expo-google-fonts/big-shoulders';
+import { BarlowSemiCondensed_700Bold } from '@expo-google-fonts/barlow-semi-condensed';
 import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -25,12 +26,14 @@ export default function RootLayout() {
   const Colors = useColors();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   const [fontsLoaded] = useFonts({
+    Archivo_600SemiBold,
+    Archivo_700Bold,
+    Archivo_800ExtraBold,
     ArchivoBlack_400Regular,
     Barlow_400Regular,
     Barlow_500Medium,
     Barlow_700Bold,
-    BigShoulders_600SemiBold,
-    BigShoulders_700Bold,
+    BarlowSemiCondensed_700Bold,
   });
 
   useEffect(() => {
@@ -76,7 +79,7 @@ function createStyles(Colors: ColorPalette) {
   return StyleSheet.create({
     backdrop: {
       flex: 1,
-      backgroundColor: Platform.OS === 'web' ? '#171310' : undefined,
+      backgroundColor: Platform.OS === 'web' ? '#141513' : undefined,
     },
     frame: {
       flex: 1,

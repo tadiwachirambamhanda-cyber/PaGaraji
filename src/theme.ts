@@ -1,8 +1,8 @@
 /**
- * Workshop — the brand theme for the app (replaced Market Bright, 2026-09-23).
- * Charcoal + safety orange + warm paper. Big Shoulders for headings, Barlow for
- * body, Archivo Black reserved for the wordmark only — one loud face, used once,
- * not everywhere.
+ * "Name your price" (2026-12-08, replaced Workshop's warm paper): charcoal and
+ * safety orange on cool neutral greys, plus number-plate yellow. Archivo for
+ * headings and prices, Barlow for body, Archivo Black for the wordmark only,
+ * Barlow Semi Condensed for number plates only.
  *
  * Dark mode (added 2026-09-23, fill-vs-background contrast fixed same day):
  * `accent`/`primary`, `accentInk`/`tagInk` and `whatsapp` are deliberately
@@ -39,14 +39,15 @@ export type ColorPalette = Record<
   | 'tagInk'
   | 'success'
   | 'danger'
-  | 'whatsapp',
+  | 'whatsapp'
+  | 'plate',
   string
 >;
 
 const LightColors: ColorPalette = {
-  background: '#F2ECDF',
+  background: '#ECEDEA',
   card: '#FFFFFF',
-  cardImage: '#E9E0C9',
+  cardImage: '#E0E2DE',
   // The dominant fill color: primary buttons, active states, avatar/pill backgrounds.
   // Charcoal, not a hue — Workshop reads as bold hardware, not a colorful marketplace.
   // Always paired with its own light/accent foreground, so it doesn't need a dark variant.
@@ -58,52 +59,53 @@ const LightColors: ColorPalette = {
   accent: '#FF6A00',
   accentInk: '#211D18',
   // Orange for words on a light surface: the fill orange is too pale to read there.
-  accentText: '#B04600',
+  accentText: '#A84300',
   primary: '#FF6A00',
   ink: '#211D18',
-  muted: '#6B6255',
+  muted: '#5A5C57',
   // As light as it can go and still be readable (4.5:1) on both `card` and `background`.
-  placeholder: '#746A5B',
-  navMuted: '#6B6255',
-  border: '#DED2B8',
+  placeholder: '#676A63',
+  navMuted: '#5A5C57',
+  border: '#D6D8D3',
   // Outline of an unselected choice: visible, but quieter than the ink of a selected one.
-  line: '#C9BB98',
-  // Origin ink for imports — needs more contrast than the accent alone gives on cream.
+  line: '#B9BCB5',
+  // Origin ink for imports — needs more contrast than the accent alone gives on a light surface.
   importInk: '#8C4B14',
   tagInk: '#211D18',
   // A muted workshop green — "in stock" label energy, not a generic system green.
-  success: '#3E7D4A',
+  success: '#33703F',
   danger: '#B23A2E',
   whatsapp: '#25D366',
+  plate: '#FFC91F',
 };
 
 const DarkColors: ColorPalette = {
-  background: '#17140F',
-  card: '#241F18',
-  cardImage: '#2C2620',
+  background: '#141513',
+  card: '#20221F',
+  cardImage: '#2A2C29',
   // NOT the same value as light mode, on purpose: `header` fills buttons/avatars/
   // pills that need to read as a distinct raised surface. In light mode a dark
-  // charcoal fill pops against the light paper background; the identical value
+  // charcoal fill pops against the light background; the identical value
   // against this theme's near-black background would have almost no contrast,
   // making the button's shape disappear (only its white text stays visible,
   // floating with no boundary) — the exact "invisible button" bug this fixes.
-  header: '#3D362C',
+  header: '#3B3E39',
   accent: '#FF6A00',
   accentInk: '#211D18',
   accentText: '#FF6A00',
   primary: '#FF6A00',
-  // Paper, inverted: the same warm off-white the light theme uses as its background.
-  ink: '#F2ECDF',
-  muted: '#B3A890',
-  placeholder: '#928773',
-  navMuted: '#9C917C',
-  border: '#3A3327',
-  line: '#4A4133',
+  ink: '#F1F2F0',
+  muted: '#ABAEA7',
+  placeholder: '#90938B',
+  navMuted: '#ABAEA7',
+  border: '#343731',
+  line: '#4A4D47',
   importInk: '#E0A15C',
   tagInk: '#211D18',
   success: '#5FA86C',
-  danger: '#E0685A',
+  danger: '#E8766A',
   whatsapp: '#25D366',
+  plate: '#FFC91F',
 };
 
 // A static fallback for anything read outside a component (rare) — always light.
@@ -120,16 +122,12 @@ export function useColors(): ColorPalette {
 export const Fonts = {
   // Reserved for the wordmark alone — see components/logo.tsx.
   display: 'ArchivoBlack_400Regular',
-  // Headings/emphasis: Big Shoulders (2026-09-26, replaced Space Grotesk here) —
-  // a genuinely industrial condensed face (its letterforms trace back to Chicago
-  // ironwork/skyline lettering), fitting the Workshop garage/toolbox concept far
-  // more literally than Space Grotesk's generic-tech-startup geometric sans, and
-  // far less oversaturated. Tops out at 700 (no 800 weight in this family), so
-  // `headingSemiBold` and `headingBold` share the same weight — differentiated
-  // by size/context instead, same as before.
-  headingMedium: 'BigShoulders_600SemiBold',
-  headingSemiBold: 'BigShoulders_700Bold',
-  headingBold: 'BigShoulders_700Bold',
+  // Headings and prices: big, plain and heavy, so a price reads at arm's length.
+  headingMedium: 'Archivo_600SemiBold',
+  headingSemiBold: 'Archivo_700Bold',
+  headingBold: 'Archivo_800ExtraBold',
+  // Number plates only (components/number-plate.tsx).
+  plate: 'BarlowSemiCondensed_700Bold',
   // Body text stays Barlow — reads well at small sizes, and keeps one font
   // doing headings/emphasis and a different one carrying paragraph-length text,
   // rather than one face for everything.
@@ -138,7 +136,7 @@ export const Fonts = {
   bodyBold: 'Barlow_700Bold',
 } as const;
 
-// Six sizes, nothing in between. Pair with Baloo for titles, Manrope for text.
+// Six sizes, nothing in between (the price on Home and offer cards is the one exception).
 export const Type = {
   caption: 12,
   small: 13,
