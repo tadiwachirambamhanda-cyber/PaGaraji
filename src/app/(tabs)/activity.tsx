@@ -18,7 +18,7 @@ import { useCounteredOffersCount } from '@/store/my-offers';
 import { useMyRequests } from '@/store/my-requests';
 import { initialsOf, useProfile } from '@/store/profile';
 import { openSidebar } from '@/store/sidebar';
-import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { Fonts, Shadows, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
 const MODES = [
   { id: 'chats', label: 'Chats' },
@@ -139,18 +139,18 @@ function createStyles(Colors: ColorPalette) {
     justifyContent: 'flex-end',
   },
   menuAvatar: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    backgroundColor: Colors.accent,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.card,
     alignItems: 'center',
     justifyContent: 'center',
-    transform: [{ rotate: '-4deg' }],
+    ...Shadows.md,
   },
   menuAvatarText: {
     fontFamily: Fonts.headingBold,
-    fontSize: Type.caption,
-    color: Colors.tagInk,
+    fontSize: Type.body,
+    color: Colors.ink,
   },
   tabs: {
     paddingLeft: Spacing.xl,
