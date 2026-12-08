@@ -54,6 +54,7 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false, animation: reduceMotion ? 'fade' : 'default' }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />
+            <Stack.Screen name="browse" options={{ animation: slideRight }} />
             <Stack.Screen name="listing/[id]" options={{ animation: slideRight }} />
             <Stack.Screen name="request/[id]" options={{ animation: slideRight }} />
             <Stack.Screen name="chat/[id]" options={{ animation: slideRight }} />
