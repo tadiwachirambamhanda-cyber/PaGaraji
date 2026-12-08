@@ -24,12 +24,14 @@ export function LocationSheet({ visible, value, onSelect, onClose }: LocationShe
           const active = city === value;
           return (
             <Pressable
+              accessibilityRole="button"
               key={city}
+              accessibilityState={{ selected: active }}
               style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
               onPress={() => onSelect(city)}>
-              <LocationIcon size={16} color={active ? Colors.header : Colors.muted} />
+              <LocationIcon size={16} color={active ? Colors.ink : Colors.muted} />
               <Text style={[styles.cityText, active && styles.cityTextActive]}>{city}</Text>
-              {active && <CheckIcon size={18} color={Colors.header} />}
+              {active && <CheckIcon size={18} color={Colors.ink} />}
             </Pressable>
           );
         })}

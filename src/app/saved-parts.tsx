@@ -41,7 +41,7 @@ export default function SavedPartsScreen() {
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor={Colors.header}
+            tintColor={Colors.ink}
             onRefresh={async () => {
               setRefreshing(true);
               await refreshAll();

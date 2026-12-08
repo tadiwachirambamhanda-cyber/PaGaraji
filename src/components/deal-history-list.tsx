@@ -12,7 +12,7 @@ function DealRow({ deal, onPress, onRebook }: { deal: Deal; onPress: () => void;
   const Colors = useColors();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   return (
-    <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={onPress}>
+    <Pressable accessibilityRole="link" style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={onPress}>
       <View style={styles.rowMain}>
         <Text style={styles.partName} numberOfLines={1}>
           {deal.partName}
@@ -22,6 +22,7 @@ function DealRow({ deal, onPress, onRebook }: { deal: Deal; onPress: () => void;
         </Text>
         {deal.role === 'buyer' && (
           <Pressable
+            accessibilityRole="button"
             hitSlop={8}
             onPress={(e) => {
               e.stopPropagation();
@@ -53,7 +54,7 @@ export function DealHistoryList() {
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
-          tintColor={Colors.header}
+          tintColor={Colors.ink}
           onRefresh={async () => {
             setRefreshing(true);
             await refreshAll();

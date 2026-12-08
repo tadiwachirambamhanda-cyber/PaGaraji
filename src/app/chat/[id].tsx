@@ -113,6 +113,7 @@ export default function ChatThreadScreen() {
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[styles.header, { paddingTop: insets.top + Spacing.sm }]}>
         <Pressable
+          accessibilityRole="button"
           style={({ pressed }) => [styles.iconButton, pressed && styles.iconButtonPressed]}
           accessibilityLabel="Go back"
           hitSlop={8}
@@ -134,17 +135,19 @@ export default function ChatThreadScreen() {
         </View>
         {Platform.OS !== 'web' && contactPhone !== '' && (
           <Pressable
+            accessibilityRole="button"
             style={({ pressed }) => [styles.iconButton, styles.whatsappIcon, pressed && styles.iconButtonPressed]}
             accessibilityLabel="Chat on WhatsApp"
             hitSlop={8}
             onPress={openWhatsApp}>
-            <ChatIcon size={18} color="#FFFFFF" />
+            <ChatIcon size={18} color={Colors.accentInk} />
           </Pressable>
         )}
       </View>
 
       {conversation.requestId !== null && (
         <Pressable
+          accessibilityRole="button"
           style={({ pressed }) => [styles.requestLink, pressed && styles.rateBannerPressed]}
           onPress={() => router.push(`/request/${conversation.requestId}`)}>
           <Text style={styles.requestLinkText}>View request →</Text>
@@ -153,6 +156,7 @@ export default function ChatThreadScreen() {
 
       {myReview === null && (
         <Pressable
+          accessibilityRole="button"
           style={({ pressed }) => [styles.rateBanner, pressed && styles.rateBannerPressed]}
           onPress={() => setRateSheetOpen(true)}>
           <StarIcon size={15} />
@@ -215,6 +219,7 @@ export default function ChatThreadScreen() {
           multiline
         />
         <Pressable
+          accessibilityRole="button"
           style={({ pressed }) => [styles.sendButton, (pressed || sending) && styles.sendButtonPressed]}
           accessibilityLabel="Send message"
           disabled={sending}

@@ -122,6 +122,7 @@ export function HomeMap({ listings, requests = [], height }: HomeMapProps) {
       </MapView>
 
       <Pressable
+        accessibilityRole="button"
         style={({ pressed }) => [styles.filterPill, pressed && styles.recenterPressed]}
         onPress={() => {
           tapLight();
@@ -137,7 +138,9 @@ export function HomeMap({ listings, requests = [], height }: HomeMapProps) {
           const active = f === filter;
           return (
             <Pressable
+              accessibilityRole="button"
               key={f}
+              accessibilityState={{ selected: active }}
               style={({ pressed }) => [styles.sheetRow, pressed && styles.recenterPressed]}
               onPress={() => {
                 selectionChange();
@@ -145,13 +148,14 @@ export function HomeMap({ listings, requests = [], height }: HomeMapProps) {
                 setFilterSheetVisible(false);
               }}>
               <Text style={[styles.sheetRowText, active && styles.sheetRowTextActive]}>{f}</Text>
-              {active && <CheckIcon size={18} color={Colors.header} />}
+              {active && <CheckIcon size={18} color={Colors.ink} />}
             </Pressable>
           );
         })}
       </BottomSheet>
 
       <Pressable
+        accessibilityRole="button"
         style={({ pressed }) => [styles.recenter, pressed && styles.recenterPressed]}
         accessibilityLabel="Center on your location"
         onPress={() => {

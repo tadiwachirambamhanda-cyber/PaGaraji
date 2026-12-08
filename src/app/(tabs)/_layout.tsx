@@ -26,7 +26,7 @@ export default function TabsLayout() {
   const screenOptions = useMemo(
     () => ({
       headerShown: false,
-      tabBarActiveTintColor: Colors.header,
+      tabBarActiveTintColor: Colors.ink,
       tabBarInactiveTintColor: Colors.navMuted,
       tabBarStyle: {
         backgroundColor: Colors.background,
@@ -37,7 +37,7 @@ export default function TabsLayout() {
       },
       tabBarBadgeStyle: {
         backgroundColor: Colors.primary,
-        color: '#FFFFFF',
+        color: Colors.accentInk,
         fontFamily: Fonts.bodyBold,
         fontSize: Type.caption,
       },

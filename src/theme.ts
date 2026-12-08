@@ -27,6 +27,7 @@ export type ColorPalette = Record<
   | 'header'
   | 'accent'
   | 'accentInk'
+  | 'accentText'
   | 'primary'
   | 'ink'
   | 'muted'
@@ -56,12 +57,14 @@ const LightColors: ColorPalette = {
   // a dark charcoal background, so it doesn't need a dark variant either.
   accent: '#FF6A00',
   accentInk: '#211D18',
+  // Orange for words on a light surface: the fill orange is too pale to read there.
+  accentText: '#B04600',
   primary: '#FF6A00',
   ink: '#211D18',
   muted: '#6B6255',
   // Lighter than `muted` so an empty field never reads as if it were filled in.
   placeholder: '#A89C89',
-  navMuted: '#9C9280',
+  navMuted: '#6B6255',
   border: '#DED2B8',
   // Outline of an unselected choice: visible, but quieter than the ink of a selected one.
   line: '#C9BB98',
@@ -87,12 +90,13 @@ const DarkColors: ColorPalette = {
   header: '#3D362C',
   accent: '#FF6A00',
   accentInk: '#211D18',
+  accentText: '#FF6A00',
   primary: '#FF6A00',
   // Paper, inverted: the same warm off-white the light theme uses as its background.
   ink: '#F2ECDF',
   muted: '#B3A890',
   placeholder: '#6B6255',
-  navMuted: '#7A705F',
+  navMuted: '#9C917C',
   border: '#3A3327',
   line: '#4A4133',
   importInk: '#E0A15C',

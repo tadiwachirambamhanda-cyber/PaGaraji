@@ -20,8 +20,10 @@ export function CategoryTabs({ categories, value, onChange }: CategoryTabsProps)
         const active = cat.id === value;
         return (
           <Pressable
+            accessibilityRole="button"
             key={cat.id}
             hitSlop={6}
+            accessibilityState={{ selected: active }}
             style={[styles.tab, active && styles.tabActive]}
             onPress={() => {
               selectionChange();

@@ -26,8 +26,8 @@ function categoryLabel(id: string) {
 }
 
 function statusColor(status: PartRequest['status'], Colors: ColorPalette) {
-  if (status === 'Open') return Colors.header;
-  if (status === 'Matched') return Colors.primary;
+  if (status === 'Open') return Colors.ink;
+  if (status === 'Matched') return Colors.accentText;
   return Colors.muted;
 }
 
@@ -84,7 +84,7 @@ function RequestCard({ request }: { request: PartRequest }) {
       {photoSources.length > 0 && (
         <View style={styles.thumbs}>
           {photoSources.map((source, index) => (
-            <Pressable key={index} style={({ pressed }) => [styles.thumb, pressed && styles.pressed]} onPress={() => setViewerIndex(index)}>
+            <Pressable accessibilityRole="button" key={index} style={({ pressed }) => [styles.thumb, pressed && styles.pressed]} onPress={() => setViewerIndex(index)}>
               <Image source={source} style={styles.thumbImage} contentFit="cover" />
             </Pressable>
           ))}
@@ -94,6 +94,7 @@ function RequestCard({ request }: { request: PartRequest }) {
 
       {request.remote && request.status !== 'Closed' && (
         <Pressable
+          accessibilityRole="button"
           style={({ pressed }) => [styles.offersRow, pressed && styles.pressed]}
           onPress={() => router.push(`/request/${request.id}`)}>
           <Text style={styles.offersRowText}>
@@ -115,6 +116,7 @@ function RequestCard({ request }: { request: PartRequest }) {
           {matches.length === 0 && <Text style={styles.matchesEmpty}>New listings that fit will appear here as they’re posted.</Text>}
           {matches.slice(0, 3).map((listing) => (
             <Pressable
+              accessibilityRole="button"
               key={listing.id}
               style={({ pressed }) => [styles.matchRow, pressed && styles.pressed]}
               onPress={() => router.push(`/listing/${listing.id}`)}>
@@ -131,6 +133,7 @@ function RequestCard({ request }: { request: PartRequest }) {
 
       <View style={styles.actions}>
         <Pressable
+          accessibilityRole="button"
           hitSlop={8}
           onPress={async () => {
             // A Matched request goes through the validated RPC (same one both
@@ -146,7 +149,7 @@ function RequestCard({ request }: { request: PartRequest }) {
             {request.status === 'Open' ? 'Close request' : request.status === 'Matched' ? 'Mark done' : 'Reopen'}
           </Text>
         </Pressable>
-        <Pressable hitSlop={8} onPress={confirmDelete}>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={confirmDelete}>
           <Text style={[styles.actionText, styles.actionDanger]}>Delete</Text>
         </Pressable>
       </View>
@@ -165,7 +168,7 @@ export function MyRequestsList({ onPostNew }: { onPostNew: () => void }) {
   const refreshControl = (
     <RefreshControl
       refreshing={refreshing}
-      tintColor={Colors.header}
+      tintColor={Colors.ink}
       onRefresh={async () => {
         setRefreshing(true);
         await refreshAll();

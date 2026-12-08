@@ -20,7 +20,7 @@ function Stat({ value, label, onPress }: { value: number; label: string; onPress
   const Colors = useColors();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   return (
-    <Pressable style={({ pressed }) => [styles.stat, pressed && styles.pressed]} onPress={onPress}>
+    <Pressable accessibilityRole="button" style={({ pressed }) => [styles.stat, pressed && styles.pressed]} onPress={onPress}>
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
     </Pressable>
@@ -31,7 +31,7 @@ function MenuRow({ label, detail, onPress }: { label: string; detail?: string; o
   const Colors = useColors();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   return (
-    <Pressable style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]} onPress={onPress}>
+    <Pressable accessibilityRole="button" style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]} onPress={onPress}>
       <Text style={styles.menuLabel}>{label}</Text>
       {detail ? <Text style={styles.menuDetail}>{detail}</Text> : null}
       <Text style={styles.menuArrow}>→</Text>
@@ -77,7 +77,7 @@ export function AppSidebar() {
               {profile.phone ? `${profile.city} · +${profile.phone}` : profile.city}
             </Text>
           </View>
-          <Pressable hitSlop={8} onPress={() => go('/edit-profile')}>
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => go('/edit-profile')}>
             <Text style={styles.edit}>Edit</Text>
           </Pressable>
         </View>

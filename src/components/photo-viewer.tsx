@@ -1,12 +1,12 @@
-import { Image } from 'expo-image';
+import { Image, type ImageSource } from 'expo-image';
 import { useRef, useState, useMemo } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ImageSourcePropType } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
 type PhotoViewerProps = {
-  sources: ImageSourcePropType[];
+  sources: (ImageSource | number)[];
   /** Index to open at, or null when closed. */
   index: number | null;
   onClose: () => void;
@@ -18,7 +18,7 @@ export function PhotoViewer({ sources, index, onClose }: PhotoViewerProps) {
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const [page, setPage] = useState(index ?? 0);
   const visible = index !== null;
 
@@ -48,7 +48,7 @@ export function PhotoViewer({ sources, index, onClose }: PhotoViewerProps) {
           ) : (
             <View />
           )}
-          <Pressable style={({ pressed }) => [styles.close, pressed && styles.pressed]} accessibilityLabel="Close photo" hitSlop={8} onPress={onClose}>
+          <Pressable accessibilityRole="button" style={({ pressed }) => [styles.close, pressed && styles.pressed]} accessibilityLabel="Close photo" hitSlop={8} onPress={onClose}>
             <Text style={styles.closeText}>✕</Text>
           </Pressable>
         </View>

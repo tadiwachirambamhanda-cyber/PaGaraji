@@ -29,8 +29,8 @@ export default function MyListingsScreen() {
       <ScreenHeader
         title="Your listings"
         right={
-          <Pressable style={({ pressed }) => [styles.postButton, pressed && styles.postButtonPressed]} hitSlop={8} onPress={() => router.push('/list-part')}>
-            <PlusIcon size={16} color={Colors.header} />
+          <Pressable accessibilityRole="button" style={({ pressed }) => [styles.postButton, pressed && styles.postButtonPressed]} hitSlop={8} onPress={() => router.push('/list-part')}>
+            <PlusIcon size={16} color={Colors.ink} />
             <Text style={styles.postButtonText}>List a part</Text>
           </Pressable>
         }
@@ -45,7 +45,7 @@ export default function MyListingsScreen() {
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor={Colors.header}
+            tintColor={Colors.ink}
             onRefresh={async () => {
               setRefreshing(true);
               await refreshAll();

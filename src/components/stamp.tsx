@@ -22,7 +22,7 @@ export function stampLabel(listing: Pick<Listing, 'origin' | 'location'>): strin
 export function Stamp({ label, imported = false, color: override }: { label: string; imported?: boolean; color?: string }) {
   const Colors = useColors();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
-  const color = override ?? (imported ? Colors.importInk : Colors.header);
+  const color = override ?? (imported ? Colors.importInk : Colors.ink);
   return (
     <View style={[styles.stamp, { borderColor: color }]}>
       <Text style={[styles.text, { color }]} numberOfLines={1}>

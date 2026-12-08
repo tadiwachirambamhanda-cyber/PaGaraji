@@ -16,6 +16,7 @@ export function ToggleChip({ label, active = false, onPress }: ToggleChipProps) 
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   return (
     <Pressable
+      accessibilityRole="button"
       style={[styles.chip, active ? styles.chipActive : styles.chipInactive]}
       accessibilityState={{ selected: active }}
       onPress={() => {

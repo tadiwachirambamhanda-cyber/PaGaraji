@@ -65,8 +65,8 @@ export function LiveLocationPanel({ conversationId, myUserId, otherName }: LiveL
   if (!sharing && !theirs) {
     if (Platform.OS === 'web') return null; // nothing to preview on web, and starting a share needs the phone anyway
     return (
-      <Pressable style={({ pressed }) => [styles.prompt, pressed && styles.pressed]} onPress={toggle} disabled={busy}>
-        <LocationIcon size={15} color={Colors.header} />
+      <Pressable accessibilityRole="button" style={({ pressed }) => [styles.prompt, pressed && styles.pressed]} onPress={toggle} disabled={busy}>
+        <LocationIcon size={15} color={Colors.ink} />
         <Text style={styles.promptText}>{busy ? 'Starting…' : 'Share your live location'}</Text>
       </Pressable>
     );
@@ -74,8 +74,8 @@ export function LiveLocationPanel({ conversationId, myUserId, otherName }: LiveL
 
   return (
     <View>
-      <Pressable style={({ pressed }) => [styles.statusRow, pressed && styles.pressed]} onPress={() => setExpanded((e) => !e)}>
-        <LocationIcon size={15} color={Colors.header} />
+      <Pressable accessibilityRole="button" style={({ pressed }) => [styles.statusRow, pressed && styles.pressed]} onPress={() => setExpanded((e) => !e)}>
+        <LocationIcon size={15} color={Colors.ink} />
         <Text style={styles.statusText} numberOfLines={1}>
           {km !== null
             ? `${formatDistance(km)} away · ~${estimateDriveMinutes(km)} min`
@@ -85,6 +85,7 @@ export function LiveLocationPanel({ conversationId, myUserId, otherName }: LiveL
         </Text>
         {sharing && (
           <Pressable
+            accessibilityRole="button"
             hitSlop={8}
             disabled={busy}
             onPress={(e) => {
@@ -97,7 +98,7 @@ export function LiveLocationPanel({ conversationId, myUserId, otherName }: LiveL
       </Pressable>
       {expanded && <LiveMap mine={mine} theirs={theirs} otherName={otherName} />}
       {expanded && sharing && (
-        <Pressable style={({ pressed }) => [styles.shareLink, pressed && styles.pressed]} onPress={shareWithSomeone}>
+        <Pressable accessibilityRole="button" style={({ pressed }) => [styles.shareLink, pressed && styles.pressed]} onPress={shareWithSomeone}>
           <Text style={styles.shareLinkText}>Share this with someone</Text>
         </Pressable>
       )}

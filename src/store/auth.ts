@@ -46,6 +46,7 @@ function friendlyError(message: string): string {
   if (text.includes('invalid login credentials')) return 'Wrong email or password.';
   if (text.includes('already registered') || text.includes('already been registered'))
     return 'That email already has an account. Choose Sign in instead.';
+  if (text.includes('different from the old password')) return 'That’s your current password. Choose a new one.';
   if (text.includes('password should be') || text.includes('weak password')) return 'Choose a longer, harder-to-guess password.';
   if (text.includes('error sending') && text.includes('email')) return 'The confirmation email couldn’t be sent. Try again later.';
   if (text.includes('expired') || text.includes('invalid')) return 'That code is wrong or has expired. Try again or ask for a new one.';
@@ -92,6 +93,34 @@ export async function signUpWithPassword(
   const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name, role } } });
   if (error) return { error: friendlyError(error.message), needsConfirmation: false };
   return { error: null, needsConfirmation: data.session === null };
+}
+
+/**
+ * Emails a 6-digit password-reset code. Uses a code rather than the default reset link because a
+ * link has to deep-link back into the app, which Expo Go can't do reliably — needs the "Reset
+ * Password" email template to include {{ .Token }}. Supabase answers the same way whether or not
+ * the email has an account, so this never reveals who's registered.
+ */
+export async function sendPasswordResetCode(email: string): Promise<string | null> {
+  if (!supabase) return 'Sign-in isn’t set up yet.';
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  if (!error) return null;
+  // Also what Supabase's built-in test mailer returns for any address outside the project team.
+  if (error.code === 'email_address_invalid') return 'We couldn’t send a reset email to that address. Check it and try again.';
+  if (error.message.toLowerCase().includes('error sending')) return 'The reset email couldn’t be sent. Try again later.';
+  return friendlyError(error.message);
+}
+
+/** Checks the reset code, which signs the person in, then sets their new password. */
+export async function resetPasswordWithCode(email: string, code: string, newPassword: string): Promise<string | null> {
+  if (!supabase) return 'Sign-in isn’t set up yet.';
+  // A code works once. If it was accepted but the password was refused, this person is already signed in, so a retry skips it.
+  if (session?.user.email !== email) {
+    const verified = await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' });
+    if (verified.error) return friendlyError(verified.error.message);
+  }
+  const updated = await supabase.auth.updateUser({ password: newPassword });
+  return updated.error ? friendlyError(updated.error.message) : null;
 }
 
 export async function signOut() {

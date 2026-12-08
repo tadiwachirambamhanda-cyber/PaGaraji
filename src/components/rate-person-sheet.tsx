@@ -44,6 +44,7 @@ export function RatePersonSheet({ visible, onClose, personName, onSubmit }: Rate
       <View style={styles.stars}>
         {[1, 2, 3, 4, 5].map((value) => (
           <Pressable
+            accessibilityRole="button"
             key={value}
             accessibilityLabel={`${value} star${value === 1 ? '' : 's'}`}
             hitSlop={6}

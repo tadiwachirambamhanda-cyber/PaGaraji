@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState, useMemo } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { ScreenHeader } from '@/components/screen-header';
@@ -154,6 +154,15 @@ export default function SignInScreen() {
           variant="primary"
           onPress={handleSubmit}
         />
+
+        {!creating && (
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={() => router.push({ pathname: '/forgot-password', params: { email: email.trim().toLowerCase() } })}>
+            <Text style={styles.link}>Forgot password?</Text>
+          </Pressable>
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -200,6 +209,13 @@ function createStyles(Colors: ColorPalette) {
     fontSize: Type.small,
     lineHeight: 19,
     color: Colors.ink,
+  },
+  link: {
+    fontFamily: Fonts.bodyBold,
+    fontSize: Type.small,
+    color: Colors.ink,
+    textDecorationLine: 'underline',
+    textAlign: 'center',
   },
 });
 }

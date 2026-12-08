@@ -1,4 +1,4 @@
-import { AppState, type AppStateStatus } from 'react-native';
+import { AppState } from 'react-native';
 
 import { pingPresence } from '@/lib/presence';
 import { refreshConversations } from '@/store/conversations';
@@ -33,7 +33,7 @@ export async function refreshAll(): Promise<void> {
 
 // Re-fetch when the app comes back to the foreground — the phone may have sat idle for a while,
 // or another device may have changed something in the meantime.
-let lastAppState: AppStateStatus = AppState.currentState;
+let lastAppState = AppState.currentState;
 AppState.addEventListener('change', (state) => {
   if (lastAppState !== 'active' && state === 'active') refreshAll();
   lastAppState = state;

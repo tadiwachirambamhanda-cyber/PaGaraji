@@ -64,10 +64,10 @@ function BrowseCard({ request, matchesYourListings }: { request: PartRequest; ma
   const distance = requestCoordinate ? formatDistance(distanceKm(myCoordinate, requestCoordinate)) : null;
 
   return (
-    <Pressable style={({ pressed }) => [styles.card, pressed && styles.pressed]} onPress={() => router.push(`/request/${request.id}`)}>
+    <Pressable accessibilityRole="button" style={({ pressed }) => [styles.card, pressed && styles.pressed]} onPress={() => router.push(`/request/${request.id}`)}>
       {matchesYourListings && (
         <View style={styles.matchStamp}>
-          <Stamp label="MATCHES WHAT YOU SELL" color={Colors.accent} />
+          <Stamp label="MATCHES WHAT YOU SELL" color={Colors.accentText} />
         </View>
       )}
       <View style={styles.cardTop}>
@@ -184,7 +184,7 @@ function SellOption({ title, detail, onPress }: { title: string; detail: string;
   const Colors = useColors();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   return (
-    <Pressable style={({ pressed }) => [styles.sellRow, pressed && styles.pressed]} onPress={onPress}>
+    <Pressable accessibilityRole="button" style={({ pressed }) => [styles.sellRow, pressed && styles.pressed]} onPress={onPress}>
       <View style={styles.sellText}>
         <Text style={styles.sellTitle}>{title}</Text>
         <Text style={styles.sellDetail}>{detail}</Text>
@@ -357,7 +357,7 @@ export default function PostScreen() {
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor={Colors.header}
+            tintColor={Colors.ink}
             onRefresh={async () => {
               setRefreshing(true);
               await refreshAll();

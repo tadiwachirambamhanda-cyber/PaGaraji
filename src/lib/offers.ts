@@ -415,7 +415,7 @@ type MyOfferRow = {
  * `requests`'s own RLS once someone else's offer has won it; see the migration for why.
  */
 export async function fetchMyOffers(): Promise<SellerOffer[]> {
-  if (!supabase) return [];
+  if (!supabase || !(await currentUserId())) return [];
   const { data, error } = await supabase.rpc('my_offers');
   if (error || !data) return [];
   return (data as MyOfferRow[]).map((row) => ({

@@ -10,8 +10,8 @@ import { useMyOffers, useMyOffersHydrated } from '@/store/my-offers';
 import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
 function statusColor(status: SellerOffer['status'], Colors: ColorPalette) {
-  if (status === 'accepted') return Colors.primary;
-  if (status === 'pending' || status === 'countered') return Colors.header;
+  if (status === 'accepted') return Colors.accentText;
+  if (status === 'pending' || status === 'countered') return Colors.ink;
   return Colors.muted;
 }
 
@@ -28,7 +28,7 @@ function OfferRow({ offer, onPress }: { offer: SellerOffer; onPress: () => void 
   const Colors = useColors();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   return (
-    <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={onPress}>
+    <Pressable accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={onPress}>
       <View style={styles.rowTop}>
         <Text style={styles.partName} numberOfLines={2}>
           {offer.partName}
@@ -73,7 +73,7 @@ export function MyOffersList() {
     return (
       <ScrollView
         contentContainerStyle={styles.emptyScroll}
-        refreshControl={<RefreshControl refreshing={refreshing} tintColor={Colors.header} onRefresh={refresh} />}>
+        refreshControl={<RefreshControl refreshing={refreshing} tintColor={Colors.ink} onRefresh={refresh} />}>
         <View style={styles.emptyState}>
           <Text style={styles.emptyTitle}>No offers yet</Text>
           <Text style={styles.emptyText}>Bid on an open request from Post → Open requests, and it’ll show up here.</Text>
@@ -85,7 +85,7 @@ export function MyOffersList() {
   return (
     <ScrollView
       contentContainerStyle={styles.list}
-      refreshControl={<RefreshControl refreshing={refreshing} tintColor={Colors.header} onRefresh={refresh} />}>
+      refreshControl={<RefreshControl refreshing={refreshing} tintColor={Colors.ink} onRefresh={refresh} />}>
       {offers.map((offer) => (
         <OfferRow key={offer.id} offer={offer} onPress={() => router.push(`/request/${offer.requestId}`)} />
       ))}

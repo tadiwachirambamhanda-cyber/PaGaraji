@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import type { ImageSourcePropType } from 'react-native';
+import type { ImageSource } from 'expo-image';
 
 /** Stored in `description` when a seller writes nothing, so the detail page can hide the section. */
 export const NO_DESCRIPTION = 'No further details provided.';
@@ -18,7 +18,7 @@ export type Listing = {
   origin: Origin;
   Icon: ComponentType<{ size?: number; color?: string }>;
   /** Real product photo, when a seller has one. Falls back to an icon-on-gradient treatment when absent. */
-  image?: ImageSourcePropType;
+  image?: ImageSource | number;
   /** Photos the seller added, as file names saved by lib/photos. Shown ahead of `image`. */
   photos?: string[];
   description: string;
