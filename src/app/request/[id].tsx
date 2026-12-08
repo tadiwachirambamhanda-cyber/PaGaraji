@@ -360,9 +360,9 @@ export default function RequestDetailScreen() {
   }
 
   return (
-    <View style={styles.screen}>
+    <KeyboardAvoidingView behavior="padding" style={styles.screen}>
       <ScreenHeader title={request.partName} />
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <View style={styles.statusRow}>
           <Stamp label={request.status.toUpperCase()} color={statusColor(request.status, Colors)} />
           {request.budget !== undefined && <Text style={styles.budget}>Budget: ${request.budget}</Text>}
@@ -475,7 +475,7 @@ export default function RequestDetailScreen() {
         )}
       </ScrollView>
       {overlays}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

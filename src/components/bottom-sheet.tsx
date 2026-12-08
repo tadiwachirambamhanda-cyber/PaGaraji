@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   Animated,
+  KeyboardAvoidingView,
   Modal,
   PanResponder,
   Pressable,
@@ -87,7 +88,7 @@ export function BottomSheet({ visible, onClose, children, gap = Spacing.lg, maxH
 
   return (
     <Modal visible={mounted} transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
-      <View style={styles.root}>
+      <KeyboardAvoidingView behavior="padding" style={styles.root}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: backdrop }]}>
           <Pressable accessibilityRole="button" style={StyleSheet.absoluteFill} accessibilityLabel="Close" onPress={onClose} />
         </Animated.View>
@@ -103,7 +104,7 @@ export function BottomSheet({ visible, onClose, children, gap = Spacing.lg, maxH
           </View>
           {children}
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -118,6 +119,8 @@ function createStyles(Colors: ColorPalette) {
     backgroundColor: 'rgba(26,26,26,0.4)',
   },
   sheet: {
+    // Gives way when the keyboard takes part of the screen.
+    flexShrink: 1,
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',

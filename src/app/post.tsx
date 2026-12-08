@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -352,7 +351,7 @@ export default function PostScreen() {
         : 'Post what you need and a price you’d pay. Sellers can offer that price, or counter.';
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.screen} behavior="padding">
       <ScreenHeader title="Post" subtitle={subtitle} />
       <ScrollView
         contentContainerStyle={styles.body}
