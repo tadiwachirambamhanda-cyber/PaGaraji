@@ -64,3 +64,19 @@ None open. The decisions above can be changed before /build.
 ## Ideas for later
 - On Android, Post, chat and the other forms can sit under the keyboard: Expo's current guide says the keyboard setting must be on for Android too, and those screens only set it for iPhone.
 - Prices with cents show as "$52.5" instead of "$52.50" across the app.
+
+## Verification
+Run on 2026-12-08 in a browser with faked server answers, so nothing was written to the live database and there is no test data to delete.
+- typecheck, lint, expo-doctor (20/20) and export for all platforms: pass.
+- Post "Front brake pads" at $45 signed in: opens the new request showing $45, listed once, even with a double tap. Pass.
+- Signed out: asks for sign-in, and the part and price are still there after coming back. Pass.
+- Empty price posts with no price. Empty part name shows a message and posts nothing. Pass.
+- Plate: "Add your car", then "HILUX 2018" after saving. Pass.
+- Offers: open, countered, declined, withdrawn and matched all show. Counter sends, Accept opens the chat. Pass. Completed and cancelled requests were not opened.
+- Browse: search, category, sort and "Can't connect right now" (after about 7 seconds of retries) work; the filter sheet opens. Pass. Pull to refresh and applying a filter were not tried.
+- 375 x 667, with the height cut to what a keyboard leaves: every field and button fits. Pass.
+- Light and dark text colours measured at 4.5:1 or more, except hint text on photo-grey in light mode, where no hint text is used.
+- **Still to check on a real phone:** the map and its pins, the real keyboard, and a real offer arriving live from a second account.
+
+## Codex review
+Round 1: VERDICT: PASS. No findings.
