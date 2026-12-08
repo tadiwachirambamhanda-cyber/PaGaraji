@@ -1,10 +1,13 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState, useMemo } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
-import { StarIcon } from '@/components/icons';
+import { ArrowLeftIcon, StarIcon } from '@/components/icons';
+import { NumberPlate } from '@/components/number-plate';
+import { OfferCard } from '@/components/offer-card';
 import { PhotoViewer } from '@/components/photo-viewer';
 import { RatePersonSheet } from '@/components/rate-person-sheet';
 import { ScreenHeader } from '@/components/screen-header';
@@ -26,7 +29,6 @@ import {
   type RequestOffer,
 } from '@/lib/offers';
 import { fetchCategoryPriceGuidance, type PriceGuidance } from '@/lib/price-guidance';
-import { presenceLabel } from '@/lib/presence';
 import { fetchBuyerRating, fetchMyReview, submitReview } from '@/lib/reviews';
 import { useSignedRequestPhotoUrls } from '@/lib/signed-urls';
 import { useSession } from '@/store/auth';
@@ -34,8 +36,7 @@ import { useConversationForRequest } from '@/store/conversations';
 import { useMyRequests, type PartRequest } from '@/store/my-requests';
 import { useOpenRequests } from '@/store/open-requests';
 import { fetchRequestById, useLiveRequestStatus } from '@/store/remote-requests';
-import { initialsOf } from '@/store/profile';
-import { Fonts, Radii, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
 function statusColor(status: 'Open' | 'Matched' | 'Closed', Colors: ColorPalette) {
   if (status === 'Open') return Colors.ink;
@@ -43,109 +44,14 @@ function statusColor(status: 'Open' | 'Matched' | 'Closed', Colors: ColorPalette
   return Colors.muted;
 }
 
-function OfferCard({
-  offer,
-  onAccept,
-  onCounter,
-  accepting,
-  countering,
-}: {
-  offer: RequestOffer;
-  onAccept: () => void;
-  onCounter: (price: number) => void;
-  accepting: boolean;
-  countering: boolean;
-}) {
-  const Colors = useColors();
-  const styles = useMemo(() => createStyles(Colors), [Colors]);
-  const declined = offer.status === 'declined' || offer.status === 'withdrawn' || offer.status === 'cancelled';
-  const [counterOpen, setCounterOpen] = useState(false);
-  const [counterPrice, setCounterPrice] = useState('');
-  const activeNow = presenceLabel(offer.sellerLastActiveAt) === 'Active now';
-
-  const sendCounter = () => {
-    const value = Number(counterPrice);
-    if (!Number.isFinite(value) || value <= 0) return;
-    onCounter(value);
-  };
-
-  return (
-    <View style={[styles.offerCard, declined && styles.offerCardDeclined]}>
-      <View style={styles.offerTop}>
-        <View style={styles.offerAvatar}>
-          <Text style={styles.offerAvatarText}>{initialsOf(offer.sellerName ?? '')}</Text>
-          {activeNow && <View style={styles.activeDot} accessibilityLabel="Active now" />}
-        </View>
-        <View style={styles.offerSeller}>
-          <Text style={styles.offerSellerName} numberOfLines={1}>
-            {offer.sellerName}
-          </Text>
-          <View style={styles.offerMeta}>
-            {offer.verified ? (
-              <Text style={styles.offerVerified}>✓ Verified</Text>
-            ) : offer.sellerRating !== undefined ? (
-              <>
-                <StarIcon size={12} />
-                <Text style={styles.offerRatingText}>
-                  {offer.sellerRating.toFixed(1)}
-                  {offer.sellerReviewCount !== undefined ? ` (${offer.sellerReviewCount})` : ''}
-                </Text>
-              </>
-            ) : (
-              <Text style={styles.offerRatingText}>New seller</Text>
-            )}
-          </View>
-          {(offer.avgResponseMinutes !== undefined || offer.winRate !== undefined) && (
-            <Text style={styles.offerStatsText} numberOfLines={1}>
-              {[
-                offer.avgResponseMinutes !== undefined ? `Responds in ~${offer.avgResponseMinutes}m` : null,
-                offer.winRate !== undefined ? `Wins ${offer.winRate}%` : null,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </Text>
-          )}
-        </View>
-        <Text style={styles.offerPrice}>${offer.price}</Text>
-      </View>
-      {offer.message !== '' && <Text style={styles.offerMessage}>{offer.message}</Text>}
-      {offer.status === 'accepted' ? (
-        <Text style={styles.offerAccepted}>✓ Accepted</Text>
-      ) : offer.status === 'declined' ? (
-        <Text style={styles.offerDeclinedText}>Declined</Text>
-      ) : offer.status === 'withdrawn' ? (
-        <Text style={styles.offerDeclinedText}>Withdrawn</Text>
-      ) : offer.status === 'cancelled' ? (
-        <Text style={styles.offerDeclinedText}>Match cancelled</Text>
-      ) : offer.status === 'countered' ? (
-        <Text style={styles.offerDeclinedText}>You countered ${offer.counterPrice} — waiting for a reply</Text>
-      ) : counterOpen ? (
-        <View style={styles.counterRow}>
-          <TextInput
-            style={styles.counterInput}
-            placeholder="Your price"
-            placeholderTextColor={Colors.placeholder}
-            keyboardType="decimal-pad"
-            value={counterPrice}
-            onChangeText={setCounterPrice}
-            autoFocus
-          />
-          <Pressable accessibilityRole="button" style={({ pressed }) => [styles.counterSend, pressed && styles.pressed]} onPress={sendCounter}>
-            <Text style={styles.counterSendText}>{countering ? '…' : 'Send'}</Text>
-          </Pressable>
-        </View>
-      ) : (
-        <View style={styles.offerActions}>
-          <View style={styles.offerAcceptFlex}>
-            <Button label={accepting ? 'One moment…' : 'Accept offer'} variant="primary" onPress={onAccept} />
-          </View>
-          <Pressable accessibilityRole="button" style={({ pressed }) => [styles.counterLink, pressed && styles.pressed]} onPress={() => setCounterOpen(true)}>
-            <Text style={styles.counterLinkText}>Counter</Text>
-          </Pressable>
-        </View>
-      )}
-    </View>
-  );
+/** The big line at the top of your own request. */
+function buyerHeadline(request: PartRequest, offers: RequestOffer[], loading: boolean) {
+  if (request.status === 'Matched') return 'You have a deal';
+  if (request.status === 'Closed') return offers.some((o) => o.status === 'accepted') ? 'Deal done' : 'Request closed';
+  if (loading) return 'Checking for offers';
+  const live = offers.filter((o) => o.status === 'pending' || o.status === 'countered').length;
+  if (live === 0) return 'Waiting for offers';
+  return `${live} ${live === 1 ? 'seller' : 'sellers'} answered`;
 }
 
 export default function RequestDetailScreen() {
@@ -153,6 +59,7 @@ export default function RequestDetailScreen() {
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const session = useSession();
   const myRequests = useMyRequests();
   const openRequests = useOpenRequests();
@@ -161,7 +68,8 @@ export default function RequestDetailScreen() {
   const liveStatus = useLiveRequestStatus(id);
   const baseRequest = localRequest ?? remoteRequest ?? undefined;
   const request = baseRequest && liveStatus ? { ...baseRequest, status: liveStatus.status, matchedOfferId: liveStatus.matchedOfferId } : baseRequest;
-  const isOwn = myRequests.some((r) => r.id === id);
+  // The second half covers a request you just posted when the list refresh after it failed.
+  const isOwn = myRequests.some((r) => r.id === id) || (session !== null && baseRequest?.userId === session.user.id);
   const myConversation = useConversationForRequest(id);
 
   // Neither of the two local caches above cover a seller revisiting their own Matched
@@ -346,6 +254,111 @@ export default function RequestDetailScreen() {
 
   const canActOnMatch = request.status === 'Matched' && (isOwn || myOffer?.status === 'accepted');
 
+  const matchActions = canActOnMatch && (
+    <View style={styles.matchActions}>
+      <View style={styles.offerAcceptFlex}>
+        <Button
+          label={completing ? 'One moment…' : 'Mark as completed'}
+          variant="primary"
+          onPress={completeMatchConfirmed}
+        />
+      </View>
+      <Pressable accessibilityRole="button" hitSlop={8} onPress={confirmCancelMatch} disabled={cancelling}>
+        <Text style={styles.withdrawText}>{cancelling ? '…' : 'Cancel'}</Text>
+      </Pressable>
+    </View>
+  );
+  const details = (
+    <>
+      {request.notes !== '' && <Text style={styles.notes}>{request.notes}</Text>}
+
+      {photoSources.length > 0 && (
+        <View style={styles.thumbs}>
+          {photoSources.map((source, index) => (
+            <Pressable accessibilityRole="button" key={index} style={({ pressed }) => [styles.thumb, pressed && styles.pressed]} onPress={() => setViewerIndex(index)}>
+              <Image source={source} style={styles.thumbImage} contentFit="cover" />
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </>
+  );
+  const overlays = (
+    <>
+      <PhotoViewer sources={photoSources} index={viewerIndex} onClose={() => setViewerIndex(null)} />
+      {myConversation && (
+        <RatePersonSheet
+          visible={rateSheetOpen}
+          onClose={() => setRateSheetOpen(false)}
+          personName={myConversation.otherName}
+          onSubmit={rateOtherPerson}
+        />
+      )}
+    </>
+  );
+
+  if (isOwn) {
+    const leadId = offers.find((o) => o.status === 'pending')?.id;
+    return (
+      <View style={styles.screen}>
+        <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+          <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + Spacing.xxl }} bounces={false} keyboardShouldPersistTaps="handled">
+            <View style={[styles.hero, { paddingTop: insets.top + Spacing.sm }]}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Go back"
+                style={({ pressed }) => [styles.heroBack, pressed && styles.pressed]}
+                onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
+                <ArrowLeftIcon size={20} color={Colors.ink} />
+              </Pressable>
+              <Text style={styles.heroTitle} accessibilityRole="header">
+                {buyerHeadline(request, offers, offersLoading)}
+              </Text>
+              <View style={styles.heroRow}>
+                <View style={styles.heroPart}>
+                  <Text style={styles.heroPartName}>{request.partName}</Text>
+                  {request.vehicle !== '' && <NumberPlate label={request.vehicle} />}
+                </View>
+                <View style={styles.heroPrice}>
+                  <Text style={styles.heroPriceLabel}>Your price</Text>
+                  <Text style={styles.heroPriceValue}>{request.budget !== undefined ? `$${request.budget}` : 'Any'}</Text>
+                </View>
+              </View>
+            </View>
+
+            <View style={styles.offers}>
+              {matchActions}
+              <Text style={styles.meta}>{request.source === 'Any' ? 'Local or import' : request.source}</Text>
+              {details}
+              {offersLoading ? (
+                <ActivityIndicator color={Colors.muted} style={styles.loading} />
+              ) : offers.length === 0 ? (
+                <View style={styles.emptyCard}>
+                  <Text style={styles.emptyTitle}>No offers yet</Text>
+                  <Text style={styles.emptyText}>Sellers who can help will offer a price here.</Text>
+                </View>
+              ) : (
+                offers.map((offer) => (
+                  <OfferCard
+                    // A new status starts the card fresh, so an old counter box doesn't stay open.
+                    key={`${offer.id}-${offer.status}`}
+                    offer={offer}
+                    lead={offer.id === leadId}
+                    accepting={accepting === offer.id}
+                    countering={countering === offer.id}
+                    onAccept={() => accept(offer.id)}
+                    onCounter={(value) => counter(offer.id, value)}
+                  />
+                ))
+              )}
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+        {overlays}
+      </View>
+    );
+  }
+
   return (
     <View style={styles.screen}>
       <ScreenHeader title={request.partName} />
@@ -354,20 +367,7 @@ export default function RequestDetailScreen() {
           <Stamp label={request.status.toUpperCase()} color={statusColor(request.status, Colors)} />
           {request.budget !== undefined && <Text style={styles.budget}>Budget: ${request.budget}</Text>}
         </View>
-        {canActOnMatch && (
-          <View style={styles.matchActions}>
-            <View style={styles.offerAcceptFlex}>
-              <Button
-                label={completing ? 'One moment…' : 'Mark as completed'}
-                variant="primary"
-                onPress={completeMatchConfirmed}
-              />
-            </View>
-            <Pressable accessibilityRole="button" hitSlop={8} onPress={confirmCancelMatch} disabled={cancelling}>
-              <Text style={styles.withdrawText}>{cancelling ? '…' : 'Cancel'}</Text>
-            </Pressable>
-          </View>
-        )}
+        {matchActions}
         <Text style={styles.meta}>
           {[
             request.vehicle || null,
@@ -376,7 +376,7 @@ export default function RequestDetailScreen() {
             .filter(Boolean)
             .join(' · ')}
         </Text>
-        {!isOwn && buyerRating !== undefined && (
+        {buyerRating !== undefined && (
           <View style={styles.buyerRatingRow}>
             <StarIcon size={13} color={buyerRating ? undefined : Colors.muted} />
             <Text style={styles.buyerRatingText}>
@@ -384,48 +384,13 @@ export default function RequestDetailScreen() {
             </Text>
           </View>
         )}
-        {request.notes !== '' && <Text style={styles.notes}>{request.notes}</Text>}
-
-        {photoSources.length > 0 && (
-          <View style={styles.thumbs}>
-            {photoSources.map((source, index) => (
-              <Pressable accessibilityRole="button" key={index} style={({ pressed }) => [styles.thumb, pressed && styles.pressed]} onPress={() => setViewerIndex(index)}>
-                <Image source={source} style={styles.thumbImage} contentFit="cover" />
-              </Pressable>
-            ))}
-          </View>
-        )}
+        {details}
 
         <View style={styles.divider}>
           <Stitch />
         </View>
 
-        {isOwn ? (
-          <>
-            <Text style={styles.sectionTitle}>
-              {offersLoading ? 'Offers' : `${offers.length} offer${offers.length === 1 ? '' : 's'}`}
-            </Text>
-            {offersLoading ? (
-              <ActivityIndicator color={Colors.muted} style={styles.loading} />
-            ) : offers.length === 0 ? (
-              <View>
-                <Text style={styles.emptyTitle}>No offers yet</Text>
-                <Text style={styles.emptyText}>Sellers who can help will offer a price here.</Text>
-              </View>
-            ) : (
-              offers.map((offer) => (
-                <OfferCard
-                  key={offer.id}
-                  offer={offer}
-                  accepting={accepting === offer.id}
-                  countering={countering === offer.id}
-                  onAccept={() => accept(offer.id)}
-                  onCounter={(value) => counter(offer.id, value)}
-                />
-              ))
-            )}
-          </>
-        ) : myOffer === undefined ? (
+        {myOffer === undefined ? (
           <ActivityIndicator color={Colors.muted} style={styles.loading} />
         ) : myOffer && myOffer.status !== 'withdrawn' ? (
           <View>
@@ -509,15 +474,7 @@ export default function RequestDetailScreen() {
           </View>
         )}
       </ScrollView>
-      <PhotoViewer sources={photoSources} index={viewerIndex} onClose={() => setViewerIndex(null)} />
-      {myConversation && (
-        <RatePersonSheet
-          visible={rateSheetOpen}
-          onClose={() => setRateSheetOpen(false)}
-          personName={myConversation.otherName}
-          onSubmit={rateOtherPerson}
-        />
-      )}
+      {overlays}
     </View>
   );
 }
@@ -527,6 +484,75 @@ function createStyles(Colors: ColorPalette) {
   screen: {
     flex: 1,
     backgroundColor: Colors.background,
+  },
+  flex: {
+    flex: 1,
+  },
+  hero: {
+    backgroundColor: Colors.accent,
+    paddingHorizontal: Spacing.xl,
+    paddingBottom: Spacing.xl + 28,
+  },
+  heroBack: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroTitle: {
+    fontFamily: Fonts.headingBold,
+    fontSize: 32,
+    lineHeight: 36,
+    letterSpacing: -0.6,
+    color: Colors.accentInk,
+    marginTop: Spacing.lg,
+  },
+  heroRow: {
+    flexDirection: 'row',
+    gap: Spacing.lg,
+    marginTop: Spacing.md,
+  },
+  heroPart: {
+    flex: 1,
+    gap: Spacing.sm,
+  },
+  heroPartName: {
+    fontFamily: Fonts.bodyBold,
+    fontSize: 17,
+    lineHeight: 22,
+    color: Colors.accentInk,
+  },
+  heroPrice: {
+    alignItems: 'flex-end',
+  },
+  heroPriceLabel: {
+    fontFamily: Fonts.bodyBold,
+    fontSize: Type.small,
+    lineHeight: 22,
+    color: Colors.accentInk,
+  },
+  heroPriceValue: {
+    fontFamily: Fonts.headingBold,
+    fontSize: Type.heading,
+    color: Colors.accentInk,
+  },
+  // Rides up over the orange with round corners, like the sheet on Home.
+  offers: {
+    marginTop: -28,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    backgroundColor: Colors.background,
+    padding: Spacing.lg,
+    paddingTop: Spacing.xl,
+    gap: Spacing.md,
+  },
+  emptyCard: {
+    backgroundColor: Colors.card,
+    borderRadius: 22,
+    padding: Spacing.xl,
+    gap: Spacing.xs,
   },
   center: {
     alignItems: 'center',
@@ -621,99 +647,11 @@ function createStyles(Colors: ColorPalette) {
     color: Colors.muted,
     lineHeight: 19,
   },
-  offerCard: {
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    padding: Spacing.lg,
-    gap: Spacing.sm,
-    marginBottom: Spacing.md,
-  },
-  offerCardDeclined: {
-    opacity: 0.55,
-  },
-  offerTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
-  offerAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
-    backgroundColor: Colors.header,
-    borderWidth: 1.5,
-    borderColor: Colors.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  activeDot: {
-    position: 'absolute',
-    bottom: -2,
-    right: -2,
-    width: 11,
-    height: 11,
-    borderRadius: 6,
-    backgroundColor: Colors.success,
-    borderWidth: 2,
-    borderColor: Colors.background,
-  },
-  offerAvatarText: {
-    fontFamily: Fonts.headingBold,
-    fontSize: Type.small,
-    color: '#FFFFFF',
-  },
-  offerSeller: {
-    flex: 1,
-    gap: 2,
-  },
-  offerSellerName: {
-    fontFamily: Fonts.headingSemiBold,
-    fontSize: Type.body,
-    color: Colors.ink,
-  },
-  offerMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  offerVerified: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: Type.caption,
-    color: Colors.ink,
-  },
-  offerRatingText: {
-    fontFamily: Fonts.bodyMedium,
-    fontSize: Type.caption,
-    color: Colors.muted,
-  },
-  offerStatsText: {
-    fontFamily: Fonts.bodyRegular,
-    fontSize: Type.caption,
-    color: Colors.muted,
-    marginTop: 1,
-  },
-  offerPrice: {
-    fontFamily: Fonts.headingBold,
-    fontSize: Type.heading,
-    color: Colors.ink,
-  },
   offerMessage: {
     fontFamily: Fonts.bodyRegular,
     fontSize: Type.small,
     color: Colors.ink,
     lineHeight: 19,
-  },
-  offerAccepted: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.ink,
-  },
-  offerDeclinedText: {
-    fontFamily: Fonts.bodyMedium,
-    fontSize: Type.small,
-    color: Colors.muted,
   },
   offerAcceptButton: {
     marginTop: Spacing.xs,
@@ -736,32 +674,6 @@ function createStyles(Colors: ColorPalette) {
     fontSize: Type.small,
     color: Colors.ink,
     textDecorationLine: 'underline',
-  },
-  counterRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    marginTop: Spacing.xs,
-  },
-  counterInput: {
-    flex: 1,
-    borderBottomWidth: 1.5,
-    borderBottomColor: Colors.ink,
-    paddingVertical: Spacing.xs,
-    fontFamily: Fonts.bodyRegular,
-    fontSize: Type.body,
-    color: Colors.ink,
-  },
-  counterSend: {
-    backgroundColor: Colors.header,
-    borderRadius: Radii.sm,
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-  },
-  counterSendText: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: '#FFFFFF',
   },
   myOfferCard: {
     borderWidth: 1.5,

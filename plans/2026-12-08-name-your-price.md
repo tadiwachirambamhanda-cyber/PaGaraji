@@ -63,3 +63,4 @@ None open. The decisions above can be changed before /build.
 
 ## Ideas for later
 - On Android, Post, chat and the other forms can sit under the keyboard: Expo's current guide says the keyboard setting must be on for Android too, and those screens only set it for iPhone.
+- Prices with cents show as "$52.5" instead of "$52.50" across the app.
