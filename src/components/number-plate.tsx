@@ -29,7 +29,7 @@ export function NumberPlate({ label, onPress, accessibilityLabel }: NumberPlateP
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      hitSlop={6}
+      hitSlop={8}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       onPress={onPress}>
       {plate}
