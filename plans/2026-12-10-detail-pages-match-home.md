@@ -58,3 +58,19 @@ The owner approved the mockups ("Detail pages — listing and request match Home
 ## Questions
 
 None. The owner approved the mockups.
+
+## Changes from the plan
+
+- "Sold by" is hidden on your own listing: you are the seller, and the mockup didn't show it there.
+- The empty "No offers yet" text stays as it was ("Sellers who can help will offer a price here."). I tried adding "You'll get a note when one does" and took it out, because the app may not send that note.
+
+## Verification
+
+- `npm run typecheck`: pass. `npm run lint`: 0 problems. `npx expo-doctor`: 20/20. `npx expo export --platform all`: pass. Map page check: light and dark pass.
+- How it was checked: the database has no listings or requests, so a pretend listing and a pretend request were saved in the browser's own storage, never in the database. To see the buyer view of a listing, and the seller view of a request, I switched a local copy of the page over for the screenshot and undid it (`git checkout`) before committing. The pretend data was cleared afterwards.
+- Listing, your own (light): photo, round buttons, orange tag over the edge, a card with title, fit, tags and location, an "About" card, a red "Delete listing" link, and "Edit" / "Mark as sold" pinned at the bottom. Matches the mockup.
+- Listing, buyer (light and dark): the same, plus an orange "Share on WhatsApp" link and the "Sold by" card. Matches.
+- Request, seller making an offer: a summary card (green "Open for offers", yellow plate, buyer's price $40, notes), then a "Your offer" card with the stepper and message box. "Send offer for $40" is pinned at the bottom. Tapping +5, +5, −5 changed it to $45 and the button read "Send offer for $45".
+- Request, seller after offering (light and dark): an orange $45 tag, "Waiting for the buyer", the message in quotes, and a red "Withdraw offer" link.
+- Request, buyer with no offers: the orange top (unchanged) and the shared "No offers yet" empty screen.
+- Not checked: sending a real offer and the keyboard on a phone. Both need a signed-in account and real data, so they're for the owner's phone.
