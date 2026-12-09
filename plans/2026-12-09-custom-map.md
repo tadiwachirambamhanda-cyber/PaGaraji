@@ -77,3 +77,14 @@ None. The earlier questions (Apple account, Expo account) no longer apply, becau
   - Tapping a tag or circle sends its message (`marker:a`, `marker:c`), and a tag's tap area measures 54 × 44.
 - Website Home still shows "Map view / Open PaGaraji on your phone…" with no errors.
 - **Not yet checked, needs your phone in Expo Go:** Home, "Drop your pin" and the live map inside the app; taps on tags opening the card; circles zooming in; chips; the find-me button; dark mode switching; smoothness.
+
+## Codex review
+Round 1: VERDICT FINDINGS(1)
+1. MINOR, map credit shrank to an "i" button after the map moved. **Fixed**: the credit is always shown as one small, see-through line under the chips.
+
+## Added after review (asked for: "add some color to the map, icons, make it premium")
+- Main roads in soft amber (our number-plate yellow), deeper amber for highways; blue water, green parks and woods.
+- Garages/car shops (orange wrench badge) and fuel stations (green pump badge) appear from street level, with names when zoomed in. No other shop icons.
+- City names darker than suburb names; buildings lighter with a thin outline.
+- A soft fade under the chips so they sit cleanly on the map.
+- Checked in the browser in light and dark at city and street zoom.

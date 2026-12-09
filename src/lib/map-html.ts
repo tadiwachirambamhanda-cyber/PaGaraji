@@ -23,47 +23,70 @@ export type MapPalette = {
   residential: string;
   building: string;
   park: string;
+  wood: string;
   water: string;
   roadMinor: string;
   roadMajor: string;
   roadMotorway: string;
+  roadMotorwayCasing: string;
   roadCasing: string;
   rail: string;
   boundary: string;
   label: string;
+  labelStrong: string;
   labelHalo: string;
+  /** Round place icons (garages, car shops, fuel). */
+  iconBg: string;
+  iconInk: string;
+  iconCar: string;
+  iconFuel: string;
 };
 
 export const LIGHT_MAP: MapPalette = {
-  land: '#ECEDEA',
-  residential: '#E6E8E3',
-  building: '#DEE0DB',
-  park: '#D9E3D4',
-  water: '#CBD5D8',
+  land: '#EFF0EC',
+  residential: '#E8E9E4',
+  building: '#E5E6E1',
+  park: '#CDE3C3',
+  wood: '#C2DBB4',
+  water: '#A9CCDE',
   roadMinor: '#FFFFFF',
-  roadMajor: '#FFFFFF',
-  roadMotorway: '#F7F7F5',
+  // Main roads in soft versions of our number-plate yellow.
+  roadMajor: '#FFEDC0',
+  roadMotorway: '#FFDF92',
+  roadMotorwayCasing: '#E8C875',
   roadCasing: '#D6D8D3',
-  rail: '#D6D8D3',
+  rail: '#CFD1CB',
   boundary: '#B9BCB5',
   label: '#5A5C57',
-  labelHalo: '#ECEDEA',
+  labelStrong: '#211D18',
+  labelHalo: '#EFF0EC',
+  iconBg: '#FFFFFF',
+  iconInk: '#211D18',
+  iconCar: '#FF6A00',
+  iconFuel: '#2F7D45',
 };
 
 export const DARK_MAP: MapPalette = {
-  land: '#1B1D1A',
-  residential: '#1F211E',
-  building: '#262824',
-  park: '#1F2A20',
-  water: '#151B1E',
-  roadMinor: '#2A2D27',
-  roadMajor: '#34372F',
-  roadMotorway: '#3D4038',
-  roadCasing: '#141513',
-  rail: '#2A2D27',
+  land: '#181A17',
+  residential: '#1C1E1B',
+  building: '#252723',
+  park: '#1E3022',
+  wood: '#1B2B1F',
+  water: '#16303D',
+  roadMinor: '#2B2E28',
+  roadMajor: '#463C22',
+  roadMotorway: '#6A5321',
+  roadMotorwayCasing: '#4A3A17',
+  roadCasing: '#121311',
+  rail: '#2B2E28',
   boundary: '#4A4D45',
   label: '#ABAEA7',
-  labelHalo: '#1B1D1A',
+  labelStrong: '#F1F2F0',
+  labelHalo: '#181A17',
+  iconBg: '#20221F',
+  iconInk: '#F1F2F0',
+  iconCar: '#E8650F',
+  iconFuel: '#2F7D45',
 };
 
 export type LatLng = { latitude: number; longitude: number };
@@ -148,17 +171,24 @@ export function buildMapHtml({ center, delta, dark, interactive }: PageOptions):
   .pg-blue .pg-dot-mark { background: #2F6FE4; box-shadow: 0 0 0 8px rgba(47,111,228,.2); }
   .pg-accent .pg-dot-mark { background: #FF6A00; box-shadow: 0 0 0 6px rgba(255,106,0,.2); }
   .pg-caption { margin-top: 4px; padding: 1px 6px; border-radius: 8px; background: #fff; color: #211D18; font-size: 11px; font-weight: 700; }
-  .maplibregl-ctrl-attrib { font-size: 10px; }
+  /* The map credit stays visible as one small, quiet line (OpenStreetMap asks for it to be easy to see). */
+  .maplibregl-ctrl-top-right .maplibregl-ctrl { margin: 6px 8px 0 0; }
+  .maplibregl-ctrl-attrib { font-size: 9px; line-height: 14px; padding: 0 6px; border-radius: 7px; background-color: rgba(255,255,255,.7); color: #5A5C57; }
+  .maplibregl-ctrl-attrib a { color: #5A5C57; }
+  /* A soft fade at the top so the floating chips sit cleanly on the map. */
+  #fade { position: absolute; left: 0; right: 0; top: 0; height: 0; pointer-events: none; z-index: 1;
+    background: linear-gradient(to bottom, ${p.land}, ${p.land}00); }
   /* Dark map: dark tags would vanish, so they turn light with dark text. Orange stays orange. */
   .pg-dark .pg-tag:not(.pg-accent) .pg-pill, .pg-dark .pg-tag:not(.pg-accent) .pg-point,
   .pg-dark .pg-cluster:not(.pg-accent) { background: #F1F2F0; color: #211D18; }
   .pg-dark .pg-dot-mark { border-color: #20221F; }
-  .pg-dark .maplibregl-ctrl-attrib, .pg-dark .maplibregl-ctrl-attrib-button { background-color: rgba(32,34,31,.9); color: #ABAEA7; }
+  .pg-dark .maplibregl-ctrl-attrib { background-color: rgba(32,34,31,.7); color: #ABAEA7; }
   .pg-dark .maplibregl-ctrl-attrib a { color: #ABAEA7; }
 </style>
 </head>
 <body class="${dark ? 'pg-dark' : 'pg-light'}">
 <div id="map" role="application" aria-label="Map"></div>
+<div id="fade"></div>
 <script src="${MAPLIBRE_JS}" integrity="${MAPLIBRE_JS_SRI}" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -183,22 +213,63 @@ export function buildMapHtml({ center, delta, dark, interactive }: PageOptions):
       var id = l.id; l.paint = l.paint || {};
       if (l.type === 'background') l.paint['background-color'] = c.land;
       else if (l.type === 'fill' && /water/.test(id)) l.paint['fill-color'] = c.water;
-      else if (l.type === 'fill' && /park|wood|landcover/.test(id)) l.paint['fill-color'] = c.park;
+      else if (l.type === 'fill' && /wood/.test(id)) l.paint['fill-color'] = c.wood;
+      else if (l.type === 'fill' && /park|landcover/.test(id)) l.paint['fill-color'] = c.park;
       else if (l.type === 'fill' && /residential|landuse/.test(id)) l.paint['fill-color'] = c.residential;
-      else if (l.type === 'fill' && /building/.test(id)) { l.paint['fill-color'] = c.building; l.paint['fill-outline-color'] = c.building; }
+      else if (l.type === 'fill' && /building/.test(id)) { l.paint['fill-color'] = c.building; l.paint['fill-outline-color'] = c.roadCasing; l.paint['fill-opacity'] = 0.8; }
       else if (l.type === 'fill') l.paint['fill-color'] = c.land;
       else if (l.type === 'line' && /waterway/.test(id)) l.paint['line-color'] = c.water;
       else if (l.type === 'line' && /boundary/.test(id)) l.paint['line-color'] = c.boundary;
       else if (l.type === 'line' && /rail/.test(id)) l.paint['line-color'] = c.rail;
+      else if (l.type === 'line' && /motorway|major/.test(id) && /casing/.test(id)) l.paint['line-color'] = c.roadMotorwayCasing;
       else if (l.type === 'line' && /casing/.test(id)) l.paint['line-color'] = c.roadCasing;
       else if (l.type === 'line' && /motorway/.test(id)) l.paint['line-color'] = c.roadMotorway;
       else if (l.type === 'line' && /major/.test(id)) l.paint['line-color'] = c.roadMajor;
       else if (l.type === 'line') l.paint['line-color'] = c.roadMinor;
       else if (l.type === 'symbol') {
-        l.paint['text-color'] = c.label; l.paint['text-halo-color'] = c.labelHalo; l.paint['text-halo-width'] = 1.2;
+        var strong = /city|town|country|state/.test(id);
+        l.paint['text-color'] = strong ? c.labelStrong : c.label; l.paint['text-halo-color'] = c.labelHalo; l.paint['text-halo-width'] = 1.4;
       }
     });
+    // Our own place icons: only what matters when you're after a part (garages, car shops, fuel).
+    style.layers.push({
+      id: 'pg-places', type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 13,
+      filter: ['match', ['get', 'class'], ['car', 'fuel'], true, false],
+      layout: {
+        'icon-image': ['match', ['get', 'class'], 'fuel', 'pg-fuel', 'pg-car'],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.7, 16, 1],
+        'icon-allow-overlap': false,
+        'text-field': ['step', ['zoom'], '', 15, ['coalesce', ['get', 'name:latin'], ['get', 'name']]],
+        'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true,
+      },
+      paint: { 'text-color': c.label, 'text-halo-color': c.labelHalo, 'text-halo-width': 1.4 },
+    });
     return style;
+  }
+
+  // Round badge icons drawn in our colours (wrench for garages and car shops, pump for fuel).
+  var GLYPHS = {
+    'pg-car': { color: 'iconCar', path: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3.6 17.4a1.5 1.5 0 0 0 2.1 2.1l5.7-5.7a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.1-.6-.6-2.1z' },
+    'pg-fuel': { color: 'iconFuel', path: 'M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20M3.5 20h12M7 8h5M14 10h1.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 0 3 0V8.5L17.5 6' },
+  };
+  function addIcon(name) {
+    var c = CONFIG.palette, size = 30, ratio = 2;
+    var g = GLYPHS[name];
+    if (!g || map.hasImage(name)) return;
+    (function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size * ratio;
+      var ctx = canvas.getContext('2d');
+      ctx.scale(ratio, ratio);
+      ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+      ctx.beginPath(); ctx.arc(15, 15, 12, 0, Math.PI * 2); ctx.fillStyle = c[g.color]; ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.lineWidth = 2; ctx.strokeStyle = c.iconBg; ctx.stroke();
+      ctx.save(); ctx.translate(7.8, 7.8); ctx.scale(0.6, 0.6);
+      ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke(new Path2D(g.path)); ctx.restore();
+      map.addImage(name, ctx.getImageData(0, 0, size * ratio, size * ratio), { pixelRatio: ratio });
+    })();
   }
 
   var map = null;
@@ -257,6 +328,7 @@ export function buildMapHtml({ center, delta, dark, interactive }: PageOptions):
       map.setPadding(pad);
       var corner = document.querySelector('.maplibregl-ctrl-top-right');
       if (corner) corner.style.top = pad.top + 'px';
+      document.getElementById('fade').style.height = pad.top ? (pad.top + 24) + 'px' : '0';
     }
     else if (cmd.type === 'flyTo') {
       var opts = { center: [cmd.center.longitude, cmd.center.latitude], zoom: zoomFor(cmd.delta) };
@@ -282,8 +354,10 @@ export function buildMapHtml({ center, delta, dark, interactive }: PageOptions):
       attributionControl: false,
     });
     // The map credit sits top-right, just under whatever the app floats over the map, so it's never hidden.
-    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right');
+    map.addControl(new maplibregl.AttributionControl({ compact: false }), 'top-right');
     map.touchZoomRotate.disableRotation();
+    // The map asks for each place icon the first time it needs one.
+    map.on('styleimagemissing', function (e) { addIcon(e.id); });
     map.on('moveend', region);
     map.on('click', function (e) {
       var t = e.originalEvent && e.originalEvent.target;
