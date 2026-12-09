@@ -41,7 +41,8 @@
         {
           "locationWhenInUsePermission": "PaGaraji uses your location to show nearby sellers and requests on the map."
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
