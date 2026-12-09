@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { FilterIcon, SearchIcon } from '@/components/icons';
-import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { Fonts, Shadows, Spacing, useColors, type ColorPalette } from '@/theme';
 
 type SearchBarProps = {
   placeholder: string;
@@ -60,31 +60,40 @@ export function SearchBar({
 
 function createStyles(Colors: ColorPalette) {
   return StyleSheet.create({
+    // A filled white box with a soft shadow, like Home's corner buttons.
     row: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.sm,
-      borderBottomWidth: 1.5,
-      borderBottomColor: Colors.ink,
-      paddingVertical: Spacing.sm,
+      minHeight: 52,
+      borderRadius: 14,
+      backgroundColor: Colors.card,
+      paddingLeft: Spacing.lg,
+      paddingRight: 4,
+      ...Shadows.sm,
     },
     input: {
       flex: 1,
       fontFamily: Fonts.bodyRegular,
-      fontSize: Type.body,
+      fontSize: 17,
       color: Colors.ink,
-      padding: 0,
+      paddingVertical: Spacing.md,
     },
     filterButton: {
-      padding: 2,
+      width: 44,
+      height: 44,
+      borderRadius: 12,
+      backgroundColor: Colors.background,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     pressed: {
       opacity: 0.6,
     },
     filterDot: {
       position: 'absolute',
-      top: 0,
-      right: 0,
+      top: 8,
+      right: 8,
       width: 8,
       height: 8,
       borderRadius: 4,

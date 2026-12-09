@@ -37,14 +37,14 @@ function createStyles(Colors: ColorPalette) {
       backgroundColor: Colors.background,
     },
     title: {
-      fontFamily: Fonts.headingBold,
+      fontFamily: Fonts.display,
       fontSize: Type.display,
-      lineHeight: 34,
+      lineHeight: 36,
       color: Colors.ink,
     },
     titleCompact: {
-      fontSize: Type.heading,
-      lineHeight: 30,
+      fontSize: 26,
+      lineHeight: 32,
     },
     titleAfterTop: {
       marginTop: Spacing.md,

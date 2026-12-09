@@ -1,11 +1,13 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState, useMemo } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { EmptyState } from '@/components/empty-state';
+import { ListingGridSkeleton } from '@/components/skeleton';
 import { CategoryTabs } from '@/components/category-tabs';
 import { applyFilters, EMPTY_FILTERS, FilterSheet, isFiltersActive, type Filters } from '@/components/filter-sheet';
-import { ArrowLeftIcon, ChevronDownIcon, LocationIcon } from '@/components/icons';
+import { ArrowLeftIcon, ChevronDownIcon, LocationIcon, SearchIcon } from '@/components/icons';
 import { ListingCard } from '@/components/listing-card';
 import { LocationSheet } from '@/components/location-sheet';
 import { PageHeader } from '@/components/page-header';
@@ -19,7 +21,7 @@ import { useAllListings } from '@/store/my-listings';
 import { saveProfile, useProfile } from '@/store/profile';
 import { addRecentSearch, clearRecentSearches, useRecentSearches } from '@/store/recent-searches';
 import { useVehicle } from '@/store/vehicle';
-import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { Fonts, Shadows, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
 /** Every part for sale: search, categories, filters and sort. */
 export default function BrowseScreen() {
@@ -173,14 +175,14 @@ export default function BrowseScreen() {
               </View>
             </View>
           ) : listingsHydrated ? (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyTitle}>Nothing here yet</Text>
-              <Text style={styles.emptyText}>Try another category or fewer filters.</Text>
-            </View>
+            <EmptyState
+              icon={<SearchIcon size={44} color={Colors.ink} />}
+              title="No parts here yet"
+              text="Try another category or fewer filters. Or post what you need and let sellers come to you."
+              action={{ label: 'Post what you need', onPress: () => router.push('/post') }}
+            />
           ) : (
-            <View style={styles.emptyState}>
-              <ActivityIndicator color={Colors.muted} />
-            </View>
+            <ListingGridSkeleton />
           )
         }
         renderItem={({ item }) => <ListingCard listing={item} half />}
@@ -236,13 +238,13 @@ function createStyles(Colors: ColorPalette) {
     justifyContent: 'space-between',
   },
   back: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: Colors.ink,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.card,
     alignItems: 'center',
     justifyContent: 'center',
+    ...Shadows.sm,
   },
   pressed: {
     opacity: 0.6,

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { Stitch } from '@/components/stitch';
 import { useNotifications } from '@/lib/notifications';
@@ -7,6 +7,9 @@ import { refreshAll } from '@/lib/refresh';
 import { useRemoteListingsHydrated } from '@/store/remote-listings';
 import { useRemoteRequestsHydrated } from '@/store/remote-requests';
 import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { BellIcon } from '@/components/icons';
+import { EmptyState } from '@/components/empty-state';
+import { RowListSkeleton } from '@/components/skeleton';
 
 /** Matches between your open requests and current listings — bare, embeddable in Activity. */
 export function NotificationsList({ onSelect }: { onSelect: () => void }) {
@@ -38,14 +41,13 @@ export function NotificationsList({ onSelect }: { onSelect: () => void }) {
       ItemSeparatorComponent={() => <Stitch color={Colors.muted} thickness={1} />}
       ListEmptyComponent={
         hydrated ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyTitle}>Nothing new</Text>
-            <Text style={styles.emptyText}>When a listing matches one of your open requests, it will show up here.</Text>
-          </View>
+          <EmptyState
+            icon={<BellIcon size={44} color={Colors.ink} />}
+            title="Nothing new"
+            text="When a listing matches one of your open requests, it shows up here."
+          />
         ) : (
-          <View style={styles.emptyState}>
-            <ActivityIndicator color={Colors.muted} />
-          </View>
+          <RowListSkeleton rows={3} />
         )
       }
       renderItem={({ item }) => (

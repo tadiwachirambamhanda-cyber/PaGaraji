@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { Stitch } from '@/components/stitch';
 import { timeAgo } from '@/lib/time';
@@ -12,6 +12,9 @@ import {
   type ConversationSummary,
 } from '@/store/conversations';
 import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { ChatIcon } from '@/components/icons';
+import { EmptyState } from '@/components/empty-state';
+import { RowListSkeleton } from '@/components/skeleton';
 
 function ConversationRow({ item }: { item: ConversationSummary }) {
   const router = useRouter();
@@ -50,6 +53,7 @@ function ConversationRow({ item }: { item: ConversationSummary }) {
 
 /** The Chats list, bare — no header, embeddable inside the Activity tab. */
 export function ChatsList() {
+  const router = useRouter();
   const conversations = useConversations();
   const hydrated = useConversationsHydrated();
   const [refreshing, setRefreshing] = useState(false);
@@ -79,14 +83,14 @@ export function ChatsList() {
       )}
       ListEmptyComponent={
         hydrated ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyTitle}>No conversations yet</Text>
-            <Text style={styles.emptyText}>Open a listing and tap Message to start one with the seller.</Text>
-          </View>
+          <EmptyState
+            icon={<ChatIcon size={44} color={Colors.ink} />}
+            title="No chats yet"
+            text="When you message a seller, or a buyer answers your request, the chat shows up here."
+            action={{ label: 'Find a part', onPress: () => router.push('/browse') }}
+          />
         ) : (
-          <View style={styles.loading}>
-            <ActivityIndicator color={Colors.muted} />
-          </View>
+          <RowListSkeleton />
         )
       }
       renderItem={({ item }) => <ConversationRow item={item} />}

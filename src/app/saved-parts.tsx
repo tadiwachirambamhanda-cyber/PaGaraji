@@ -1,6 +1,6 @@
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState, useMemo } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { ScreenHeader } from '@/components/screen-header';
 import { ListingCard } from '@/components/listing-card';
@@ -9,8 +9,12 @@ import { useAllListings } from '@/store/my-listings';
 import { useRemoteListingsHydrated } from '@/store/remote-listings';
 import { useSavedIds } from '@/store/saved-listings';
 import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { HeartIcon } from '@/components/icons';
+import { EmptyState } from '@/components/empty-state';
+import { ListingGridSkeleton } from '@/components/skeleton';
 
 export default function SavedPartsScreen() {
+  const router = useRouter();
   const Colors = useColors();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   const savedIds = useSavedIds();
@@ -51,14 +55,14 @@ export default function SavedPartsScreen() {
         }
         ListEmptyComponent={
           stillResolving ? (
-            <View style={styles.emptyState}>
-              <ActivityIndicator color={Colors.muted} />
-            </View>
+            <ListingGridSkeleton />
           ) : (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyTitle}>Nothing saved yet</Text>
-              <Text style={styles.emptyText}>Tap the heart on any listing to keep it here.</Text>
-            </View>
+            <EmptyState
+              icon={<HeartIcon size={44} color={Colors.ink} />}
+              title="Nothing saved yet"
+              text="Tap the heart on any listing to keep it here."
+              action={{ label: 'Browse parts', onPress: () => router.push('/browse') }}
+            />
           )
         }
         renderItem={({ item }) => <ListingCard listing={item} half />}

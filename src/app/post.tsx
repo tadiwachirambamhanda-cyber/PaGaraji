@@ -1,7 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Pressable,
   RefreshControl,
@@ -40,6 +39,9 @@ import { type PartRequest, type RequestSource } from '@/store/my-requests';
 import { isApprovedSupplier, useSupplier } from '@/store/supplier';
 import { showAlert } from '@/lib/alert';
 import { Fonts, Radii, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { SearchIcon } from '@/components/icons';
+import { EmptyState } from '@/components/empty-state';
+import { RowListSkeleton } from '@/components/skeleton';
 
 const SOURCES: RequestSource[] = ['Any', 'Local', 'Import'];
 const MODES = [
@@ -125,14 +127,15 @@ function BrowsePanel() {
   });
 
   if (!hydrated) {
-    return <ActivityIndicator color={Colors.muted} style={styles.browseLoading} />;
+    return <RowListSkeleton rows={3} />;
   }
   if (requests.length === 0) {
     return (
-      <View style={styles.emptyState}>
-        <Text style={styles.emptyTitle}>Nothing open right now</Text>
-        <Text style={styles.emptyText}>When someone posts what they need, it shows up here for you to offer on.</Text>
-      </View>
+      <EmptyState
+        icon={<SearchIcon size={44} color={Colors.ink} />}
+        title="Nothing open right now"
+        text="When someone posts what they need, it shows up here for you to offer on."
+      />
     );
   }
   return (
