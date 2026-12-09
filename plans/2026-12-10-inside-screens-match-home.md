@@ -60,3 +60,15 @@ None. The owner approved the mockups ("plan and build").
 ## Changes from the plan
 
 - Post keeps its Request / Sell / Open requests tabs as orange-underlined tabs (the same as Activity), not the pill switch drawn in the mockup. They already match the brand, and the pill switch is used for choices inside a form.
+- The pinned bar sits below the scroll area inside the same keyboard-avoiding wrapper, so the list simply ends above it; no extra bottom padding was needed.
+- The React Native patch (0.88.1 → 0.88.2) was updated because expo-doctor started flagging it during this build. It is a new release, not something this branch caused.
+- Browse's header got the round back button and a filled white search box too. Without them it was the one inside screen still using the old outlined look.
+
+## Verification
+
+- `npm run typecheck`: pass. `npm run lint`: 0 warnings, 0 errors. `npx expo-doctor`: 20/20 after the React Native patch. `npx expo export --platform all`: pass. Map page check: light and dark pass.
+- Browser at 390×844, light: Sign in, Edit details, Post (Request tab), List a part, Become a supplier, Activity (Chats empty), Browse (empty) and Settings match the mockups. Fields sit in white cards, the orange button is pinned at the bottom, chips wrap.
+- Browser at 390×844, dark: Activity, Post, Settings and Browse checked. Cards, fields, chips and the empty-screen drawing all stay readable, and the orange button keeps its dark label.
+- Settings switches are orange with a white knob on web as well (a web-only prop was needed for the knob).
+- Other screens with an orange button (request page, listing page, rate sheet, filter sheet, location picker): each pairs it with a text link or an outlined button, so no two orange buttons sit side by side.
+- Not checked here: the grey loading outlines (the local data loads too fast to see them; checked by reading the code) and small cards with real listings, because the database has no listings right now. The keyboard against the pinned button needs the owner's phone (Expo Go).
