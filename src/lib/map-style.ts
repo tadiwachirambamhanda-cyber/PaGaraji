@@ -6,7 +6,8 @@ import { useSettings } from '@/store/settings';
  * A quiet base map for every map in the app, so our own pins are what stands out.
  * Both phones: no shop/restaurant icons and no 3D buildings; streets and area
  * names stay. Android (Google Maps) is also recoloured to the app's neutral
- * greys; Apple Maps can't be recoloured, so iPhone keeps Apple's colours.
+ * greys. Apple Maps can't be recoloured, so iPhone uses Apple's own muted
+ * style instead, which fades its colours.
  */
 type StyleRule = {
   featureType?: string;
@@ -52,6 +53,6 @@ export function useQuietMapProps() {
     showsPointsOfInterests: false,
     showsBuildings: false,
     showsIndoors: false,
-    ...(Platform.OS === 'android' ? { customMapStyle: dark ? DARK : LIGHT } : {}),
+    ...(Platform.OS === 'android' ? { customMapStyle: dark ? DARK : LIGHT } : { mapType: 'mutedStandard' as const }),
   };
 }
