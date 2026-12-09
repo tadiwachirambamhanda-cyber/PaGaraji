@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import Constants from 'expo-constants';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { ScreenHeader } from '@/components/screen-header';
 import { tapLight } from '@/lib/haptics';
@@ -12,6 +12,9 @@ import { resetSaved, useSavedIds } from '@/store/saved-listings';
 import { updateSettings, useSettings } from '@/store/settings';
 import { showAlert } from '@/lib/alert';
 import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+
+// On the web the switch knob takes its "on" colour from a web-only prop, so it would stay teal without this.
+const WEB_THUMB = Platform.OS === 'web' ? ({ activeThumbColor: '#FFFFFF' } as object) : {};
 
 function confirm(title: string, message: string, actionLabel: string, onConfirm: () => void) {
   showAlert(title, message, [
@@ -83,7 +86,9 @@ export default function SettingsScreen() {
                   updateSettings({ haptics: value });
                   if (value) tapLight();
                 }}
-                trackColor={{ true: Colors.primary, false: Colors.border }}
+                trackColor={{ true: Colors.accent, false: Colors.border }}
+                thumbColor="#FFFFFF"
+                {...WEB_THUMB}
               />
             }
           />
@@ -98,7 +103,9 @@ export default function SettingsScreen() {
                   updateSettings({ themeMode: value ? 'dark' : 'light' });
                   tapLight();
                 }}
-                trackColor={{ true: Colors.primary, false: Colors.border }}
+                trackColor={{ true: Colors.accent, false: Colors.border }}
+                thumbColor="#FFFFFF"
+                {...WEB_THUMB}
               />
             }
           />
@@ -113,6 +120,7 @@ export default function SettingsScreen() {
           <Row
             label="Clear my requests"
             detail={`${requestCount}`}
+            last
             onPress={() =>
               confirm(
                 'Clear requests?',
@@ -124,25 +132,25 @@ export default function SettingsScreen() {
               )
             }
           />
-          <Row
-            label="Reset all app data"
-            danger
-            last
-            onPress={() =>
-              confirm(
-                'Reset everything?',
-                'Saved parts, vehicle, settings and anything kept only on this phone are cleared. Your account, chats, online listings and requests are not affected.',
-                'Reset',
-                resetAllData,
-              )
-            }
-          />
         </Section>
 
         <Section title="About">
-          <Row label="Version" detail={Constants.expoConfig?.version ?? '1.0.0'} />
-          <Row label="Part photos" detail="Unsplash" last />
+          <Row label="Version" detail={Constants.expoConfig?.version ?? '1.0.0'} last />
         </Section>
+
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.reset, pressed && styles.resetPressed]}
+          onPress={() =>
+            confirm(
+              'Reset everything?',
+              'Saved parts, vehicle, settings and anything kept only on this phone are cleared. Your account, chats, online listings and requests are not affected.',
+              'Reset',
+              resetAllData,
+            )
+          }>
+          <Text style={styles.resetText}>Reset all app data</Text>
+        </Pressable>
       </ScrollView>
     </View>
   );
@@ -156,28 +164,32 @@ function createStyles(Colors: ColorPalette) {
   },
   content: {
     padding: Spacing.xl,
-    gap: Spacing.xl,
+    gap: Spacing.lg,
   },
   section: {
     gap: Spacing.sm,
   },
+  // Small grey label above each white rounded group, like the phone's own settings.
   sectionTitle: {
     fontFamily: Fonts.headingBold,
-    fontSize: Type.title,
-    color: Colors.ink,
+    fontSize: Type.small,
+    color: Colors.muted,
+    paddingHorizontal: Spacing.xs,
   },
   sectionCard: {
-    borderTopWidth: 1.5,
-    borderTopColor: Colors.ink,
+    backgroundColor: Colors.card,
+    borderRadius: 20,
+    overflow: 'hidden',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: 56,
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.lg - 2,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    paddingVertical: Spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.line,
   },
   rowLast: {
     borderBottomWidth: 0,
@@ -186,11 +198,28 @@ function createStyles(Colors: ColorPalette) {
     backgroundColor: Colors.background,
   },
   rowLabel: {
-    fontFamily: Fonts.bodyMedium,
+    fontFamily: Fonts.bodyBold,
     fontSize: Type.body,
     color: Colors.ink,
   },
   rowLabelDanger: {
+    color: Colors.danger,
+  },
+  // Kept apart and quiet so nobody taps it by accident; it still asks first.
+  reset: {
+    alignSelf: 'center',
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.xl,
+    marginTop: Spacing.sm,
+    borderRadius: 22,
+  },
+  resetPressed: {
+    backgroundColor: Colors.cardImage,
+  },
+  resetText: {
+    fontFamily: Fonts.bodyBold,
+    fontSize: Type.body,
     color: Colors.danger,
   },
   rowDetail: {
