@@ -82,6 +82,9 @@ None. The earlier questions (Apple account, Expo account) no longer apply, becau
 Round 1: VERDICT FINDINGS(1)
 1. MINOR, map credit shrank to an "i" button after the map moved. **Fixed**: the credit is always shown as one small, see-through line under the chips.
 
+Round 2: VERDICT FINDINGS(1)
+1. MINOR, the chat's live map opened zoomed in on you, so a person more than a few km away was off-screen. **Fixed**: it opens centred between both people, zoomed out just enough to show both (never closer than before), and reopens that way when the second person starts sharing.
+
 ## Added after review (asked for: "add some color to the map, icons, make it premium")
 - Main roads in soft amber (our number-plate yellow), deeper amber for highways; blue water, green parks and woods.
 - Garages/car shops (orange wrench badge) and fuel stations (green pump badge) appear from street level, with names when zoomed in. No other shop icons.

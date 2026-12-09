@@ -123,8 +123,16 @@ function LiveMap({
       </View>
     );
   }
-  const center = mine ?? theirs;
-  if (!center) return null;
+  if (!mine && !theirs) return null;
+  // Open on both people when both are sharing: centred between them, zoomed out just enough to show both.
+  const both = mine && theirs;
+  const center = both
+    ? { latitude: (mine.latitude + theirs.latitude) / 2, longitude: (mine.longitude + theirs.longitude) / 2 }
+    : (mine ?? theirs)!;
+  const span = both
+    ? Math.max(Math.abs(mine.latitude - theirs.latitude) * 2.2, Math.abs(mine.longitude - theirs.longitude)) * 1.6
+    : 0;
+  const delta = Math.min(Math.max(span, 0.05), 20);
   const markers: MapMarker[] = [];
   if (mine) {
     markers.push({ key: 'mine', kind: 'dot', tone: 'ink', latitude: mine.latitude, longitude: mine.longitude, label: 'You', a11y: `You, ${timeAgoShort(mine.updatedAt)}`, tappable: false });
@@ -135,7 +143,14 @@ function LiveMap({
 
   return (
     <View style={styles.mapBox}>
-      <WebMap style={StyleSheet.absoluteFill} initialCenter={center} initialDelta={0.05} markers={markers} />
+      <WebMap
+        // Reopens on both dots once the second person starts sharing.
+        key={both ? 'both' : 'one'}
+        style={StyleSheet.absoluteFill}
+        initialCenter={center}
+        initialDelta={delta}
+        markers={markers}
+      />
     </View>
   );
 }
