@@ -118,3 +118,7 @@ None: option 1 was chosen, and the categories follow what the owner listed (rest
 | Phone | Owner to check in Expo Go (Home → zoom into a street) |
 
 The test pages were temporary files in `public/`, deleted before this commit.
+
+## Codex review
+
+**Round 1 (2026-12-09):** `VERDICT: PASS`, no findings. The brief asked it to look at the style expressions (place groups, filter, sort order, layer order against garages and fuel), the badge drawing at both sizes, the palettes, and anything that could break the existing map.
