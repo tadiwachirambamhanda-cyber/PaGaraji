@@ -5,6 +5,7 @@ import { LocationIcon } from '@/components/icons';
 import { showAlert } from '@/lib/alert';
 import { distanceKm, estimateDriveMinutes, formatDistance } from '@/lib/geo';
 import { tapLight } from '@/lib/haptics';
+import { useQuietMapProps } from '@/lib/map-style';
 import { startSharing, stopSharing, useThreadLocationShares } from '@/lib/location-share';
 import { Fonts, Radii, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
@@ -116,6 +117,7 @@ function LiveMap({
   otherName: string;
 }) {
   const Colors = useColors();
+  const quietMap = useQuietMapProps();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   if (Platform.OS === 'web' || !Maps) {
     return (
@@ -133,7 +135,7 @@ function LiveMap({
     <View style={styles.mapBox}>
       <MapView
         style={StyleSheet.absoluteFill}
-        userInterfaceStyle={Platform.OS === 'ios' ? 'dark' : undefined}
+        {...quietMap}
         initialRegion={{ ...center, latitudeDelta: 0.05, longitudeDelta: 0.05 }}
         showsCompass={false}
         toolbarEnabled={false}>
