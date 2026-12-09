@@ -99,7 +99,13 @@ The new splash and app icon only show in a real installed build. Expo Go uses it
 
 ## Questions
 
-1. **App icon:** answered. The icon changes too (2026-12-09). Which of the three options is still open; I'll use 1 · Charcoal unless the owner picks another.
+1. **App icon:** answered. The icon changes too (2026-12-09). The owner picked **1 · Charcoal**.
+
+## Changes from the plan
+
+- The pictures are drawn with `@resvg/resvg-js`, added as a dev-only package. The Mac has no image tool, and this keeps `scripts/make-brand-images.mts` repeatable from the font in `node_modules`.
+- Steps 1 and 5 were built together in one commit, because one script makes every picture.
+- The wrench in the pictures is filled, not just an outline: at icon size an outline was too thin to read.
 
 ## Ideas for later
 
