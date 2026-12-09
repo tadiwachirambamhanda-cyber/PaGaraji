@@ -85,6 +85,12 @@ Round 1: VERDICT FINDINGS(1)
 Round 2: VERDICT FINDINGS(1)
 1. MINOR, the chat's live map opened zoomed in on you, so a person more than a few km away was off-screen. **Fixed**: it opens centred between both people, zoomed out just enough to show both (never closer than before), and reopens that way when the second person starts sharing.
 
+Round 3: VERDICT FINDINGS(3)
+1. MAJOR, tapping find-me while the map was still loading did nothing. **Fixed**: a camera move asked for early waits and runs as soon as the map is ready.
+2. MINOR, any https link inside the map page would open in the phone's browser. **Fixed**: only the map credit's sites (OpenFreeMap, OpenMapTiles, OpenStreetMap) open; anything else is blocked.
+3. MINOR, a failed download of the map style was treated as a good one. **Fixed**: the page checks the response and reports a clear "map style did not load" error.
+Three rounds reached (the review limit). All findings fixed.
+
 ## Added after review (asked for: "add some color to the map, icons, make it premium")
 - Main roads in soft amber (our number-plate yellow), deeper amber for highways; blue water, green parks and woods.
 - Garages/car shops (orange wrench badge) and fuel stations (green pump badge) appear from street level, with names when zoomed in. No other shop icons.

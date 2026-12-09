@@ -347,7 +347,7 @@ export function buildMapHtml({ center, delta, dark, interactive }: PageOptions):
       latitudeDelta: Math.abs(b.getNorth() - b.getSouth()), longitudeDelta: Math.abs(b.getEast() - b.getWest()) });
   }
 
-  fetch(CONFIG.styleUrl).then(function (r) { return r.json(); }).then(function (style) {
+  fetch(CONFIG.styleUrl).then(function (r) { if (!r.ok) throw new Error('map style ' + r.status); return r.json(); }).then(function (style) {
     map = new maplibregl.Map({
       container: 'map', style: recolor(style), center: [START.lng, START.lat], zoom: zoomFor(START.delta),
       interactive: CONFIG.interactive, dragRotate: false, pitchWithRotate: false, touchPitch: false,

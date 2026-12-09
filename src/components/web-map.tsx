@@ -34,6 +34,14 @@ type WebMapProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+// The only links on the map page are the map credit's.
+const CREDIT_HOSTS = ['openfreemap.org', 'openmaptiles.org', 'openstreetmap.org'];
+function isCreditLink(url: string) {
+  const match = /^https:\/\/([^/?#:]+)/i.exec(url);
+  const host = match?.[1].toLowerCase();
+  return !!host && CREDIT_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`));
+}
+
 const NO_PADDING: Padding = { top: 0, right: 0, bottom: 0, left: 0 };
 const NO_MARKERS: MapMarker[] = [];
 
@@ -69,9 +77,16 @@ export function WebMap({
     webRef.current?.injectJavaScript(`window.pgReceive && window.pgReceive(${JSON.stringify(command)}); true;`);
   };
 
+  // A camera move asked for while the map is still loading waits here and runs once it's ready.
+  const pendingCamera = useRef<MapCommand | null>(null);
+  const moveCamera = (command: MapCommand) => {
+    if (ready) send(command);
+    else pendingCamera.current = command;
+  };
+
   useImperativeHandle(ref, () => ({
-    flyTo: (center, delta, animate) => send({ type: 'flyTo', center, delta, animate }),
-    fit: (points, fitPadding, animate) => send({ type: 'fit', points, padding: fitPadding, animate }),
+    flyTo: (center, delta, animate) => moveCamera({ type: 'flyTo', center, delta, animate }),
+    fit: (points, fitPadding, animate) => moveCamera({ type: 'fit', points, padding: fitPadding, animate }),
   }));
 
   const paddingKey = `${padding.top}|${padding.right}|${padding.bottom}|${padding.left}`;
@@ -90,7 +105,13 @@ export function WebMap({
     } catch {
       return;
     }
-    if (message.type === 'ready') setReady(true);
+    if (message.type === 'ready') {
+      setReady(true);
+      if (pendingCamera.current) {
+        send(pendingCamera.current);
+        pendingCamera.current = null;
+      }
+    }
     else if (message.type === 'marker' && typeof message.key === 'string') onMarkerPress?.(message.key);
     else if (message.type === 'mapPress') onMapPress?.();
     else if (message.type === 'region') {
@@ -113,7 +134,7 @@ export function WebMap({
         // The page never leaves itself: links in the map credit open in the phone's browser instead.
         onShouldStartLoadWithRequest={(request) => {
           if (request.url.startsWith('about:') || request.url.startsWith('data:')) return true;
-          if (request.url.startsWith('https://')) void Linking.openURL(request.url);
+          if (isCreditLink(request.url)) void Linking.openURL(request.url);
           return false;
         }}
         setSupportMultipleWindows={false}
