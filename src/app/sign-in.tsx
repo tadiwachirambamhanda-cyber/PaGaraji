@@ -3,6 +3,7 @@ import { useState, useMemo } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { BottomBar, FormCard } from '@/components/form';
 import { ScreenHeader } from '@/components/screen-header';
 import { SegmentedControl } from '@/components/segmented-control';
 import { success } from '@/lib/haptics';
@@ -95,6 +96,7 @@ export default function SignInScreen() {
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
         <SegmentedControl options={MODES} value={mode} onChange={changeMode} />
 
+        <FormCard>
         {creating && (
           <View style={styles.field}>
             <Text style={styles.label}>Your name</Text>
@@ -146,15 +148,6 @@ export default function SignInScreen() {
           />
         </View>
 
-        {error && <Text style={styles.error}>{error}</Text>}
-        {notice && <Text style={styles.notice}>{notice}</Text>}
-
-        <Button
-          label={busy ? 'One moment…' : creating ? 'Create account' : 'Sign in'}
-          variant="primary"
-          onPress={handleSubmit}
-        />
-
         {!creating && (
           <Pressable
             accessibilityRole="button"
@@ -163,7 +156,18 @@ export default function SignInScreen() {
             <Text style={styles.link}>Forgot password?</Text>
           </Pressable>
         )}
+        </FormCard>
+
+        {error && <Text style={styles.error}>{error}</Text>}
+        {notice && <Text style={styles.notice}>{notice}</Text>}
       </ScrollView>
+      <BottomBar>
+        <Button
+          label={busy ? 'One moment…' : creating ? 'Create account' : 'Sign in'}
+          variant="primary"
+          onPress={handleSubmit}
+        />
+      </BottomBar>
     </KeyboardAvoidingView>
   );
 }
@@ -182,21 +186,23 @@ function createStyles(Colors: ColorPalette) {
     gap: Spacing.sm,
   },
   label: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.muted,
+    fontFamily: Fonts.headingBold,
+    fontSize: Type.body,
+    color: Colors.ink,
   },
   hint: {
     fontFamily: Fonts.bodyRegular,
-    fontSize: Type.caption,
+    fontSize: Type.small,
     color: Colors.muted,
   },
   input: {
-    borderBottomWidth: 1.5,
-    borderBottomColor: Colors.ink,
-    paddingVertical: Spacing.sm,
+    minHeight: 52,
+    borderRadius: 14,
+    backgroundColor: Colors.background,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
     fontFamily: Fonts.bodyRegular,
-    fontSize: Type.body,
+    fontSize: 17,
     color: Colors.ink,
   },
   error: {
@@ -212,10 +218,10 @@ function createStyles(Colors: ColorPalette) {
   },
   link: {
     fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.ink,
-    textDecorationLine: 'underline',
-    textAlign: 'center',
+    fontSize: Type.body,
+    color: Colors.accentText,
+    textAlign: 'right',
+    paddingVertical: Spacing.sm,
   },
 });
 }

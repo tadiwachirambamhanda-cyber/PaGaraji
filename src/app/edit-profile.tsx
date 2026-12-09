@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 
 import { Button } from '@/components/button';
+import { BottomBar, FormCard } from '@/components/form';
 import { ChipSelect } from '@/components/chip-select';
 import { ScreenHeader } from '@/components/screen-header';
 import { SegmentedControl } from '@/components/segmented-control';
@@ -63,6 +64,7 @@ export default function EditProfileScreen() {
       <ScreenHeader title="Edit details" />
 
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+        <FormCard>
         <View style={styles.field}>
           <Text style={styles.label}>Name</Text>
           <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Your name" placeholderTextColor={Colors.placeholder} />
@@ -80,7 +82,9 @@ export default function EditProfileScreen() {
           />
           <Text style={styles.hint}>Buyers reach you on this number. Include the country code.</Text>
         </View>
+        </FormCard>
 
+        <FormCard>
         <View style={styles.field}>
           <Text style={styles.label}>City</Text>
           <ChipSelect options={CITY_OPTIONS} value={city} onChange={setCity} />
@@ -91,9 +95,11 @@ export default function EditProfileScreen() {
           <SegmentedControl options={ROLE_CHOICES} value={roleChoice} onChange={setRoleChoice} />
           <Text style={styles.hint}>Just sets what you see first — you can still do both either way.</Text>
         </View>
-
-        <Button label="Save changes" variant="primary" onPress={handleSave} />
+        </FormCard>
       </ScrollView>
+      <BottomBar>
+        <Button label="Save changes" variant="primary" onPress={handleSave} />
+      </BottomBar>
     </KeyboardAvoidingView>
   );
 }
@@ -112,9 +118,9 @@ function createStyles(Colors: ColorPalette) {
     gap: Spacing.sm,
   },
   label: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.muted,
+    fontFamily: Fonts.headingBold,
+    fontSize: Type.body,
+    color: Colors.ink,
   },
   hint: {
     fontFamily: Fonts.bodyRegular,
@@ -122,11 +128,13 @@ function createStyles(Colors: ColorPalette) {
     color: Colors.muted,
   },
   input: {
-    borderBottomWidth: 1.5,
-    borderBottomColor: Colors.ink,
-    paddingVertical: Spacing.sm,
+    minHeight: 52,
+    borderRadius: 14,
+    backgroundColor: Colors.background,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
     fontFamily: Fonts.bodyRegular,
-    fontSize: Type.body,
+    fontSize: 17,
     color: Colors.ink,
   },
 });

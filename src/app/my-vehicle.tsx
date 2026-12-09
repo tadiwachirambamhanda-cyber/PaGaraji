@@ -3,6 +3,7 @@ import { useState, useMemo } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { BottomBar, FormCard } from '@/components/form';
 import { ScreenHeader } from '@/components/screen-header';
 import { success } from '@/lib/haptics';
 import { resetVehicle, saveVehicle, useVehicle } from '@/store/vehicle';
@@ -52,6 +53,7 @@ export default function MyVehicleScreen() {
       <ScreenHeader title="My vehicle" subtitle="Save it once. We’ll flag parts that fit it and let you filter to them." />
 
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+        <FormCard>
         <View style={styles.field}>
           <Text style={styles.label}>Make (optional)</Text>
           <TextInput style={styles.input} placeholder="e.g. Toyota" placeholderTextColor={Colors.placeholder} value={make} onChangeText={setMake} />
@@ -75,14 +77,17 @@ export default function MyVehicleScreen() {
           />
           <Text style={styles.hint}>With a year, we skip parts listed for other years.</Text>
         </View>
+        </FormCard>
 
-        <Button label={existing ? 'Save changes' : 'Save vehicle'} variant="primary" onPress={handleSave} />
         {existing && (
           <Pressable accessibilityRole="button" hitSlop={8} onPress={handleRemove}>
             <Text style={styles.remove}>Remove vehicle</Text>
           </Pressable>
         )}
       </ScrollView>
+      <BottomBar>
+        <Button label={existing ? 'Save changes' : 'Save vehicle'} variant="primary" onPress={handleSave} />
+      </BottomBar>
     </KeyboardAvoidingView>
   );
 }
@@ -101,29 +106,31 @@ function createStyles(Colors: ColorPalette) {
     gap: Spacing.sm,
   },
   label: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.muted,
+    fontFamily: Fonts.headingBold,
+    fontSize: Type.body,
+    color: Colors.ink,
   },
   hint: {
     fontFamily: Fonts.bodyRegular,
-    fontSize: Type.caption,
+    fontSize: Type.small,
     color: Colors.muted,
   },
   input: {
-    borderBottomWidth: 1.5,
-    borderBottomColor: Colors.ink,
-    paddingVertical: Spacing.sm,
+    minHeight: 52,
+    borderRadius: 14,
+    backgroundColor: Colors.background,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
     fontFamily: Fonts.bodyRegular,
-    fontSize: Type.body,
+    fontSize: 17,
     color: Colors.ink,
   },
   remove: {
     fontFamily: Fonts.bodyBold,
     fontSize: Type.small,
     color: Colors.danger,
-    textDecorationLine: 'underline',
     textAlign: 'center',
+    paddingVertical: Spacing.md,
   },
 });
 }

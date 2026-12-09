@@ -3,6 +3,7 @@ import { useState, useMemo } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { BottomBar, FormCard } from '@/components/form';
 import { ScreenHeader } from '@/components/screen-header';
 import { success } from '@/lib/haptics';
 import { resetPasswordWithCode, sendPasswordResetCode } from '@/store/auth';
@@ -70,6 +71,7 @@ export default function ForgotPasswordScreen() {
       />
 
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+        <FormCard>
         {step === 'email' ? (
           <View style={styles.field}>
             <Text style={styles.label}>Email address</Text>
@@ -115,14 +117,9 @@ export default function ForgotPasswordScreen() {
             </View>
           </>
         )}
+        </FormCard>
 
         {error && <Text style={styles.error}>{error}</Text>}
-
-        <Button
-          label={busy ? 'One moment…' : step === 'email' ? 'Send code' : 'Set new password'}
-          variant="primary"
-          onPress={step === 'email' ? sendCode : resetPassword}
-        />
 
         {step === 'code' && (
           <Pressable
@@ -137,6 +134,13 @@ export default function ForgotPasswordScreen() {
           </Pressable>
         )}
       </ScrollView>
+      <BottomBar>
+        <Button
+          label={busy ? 'One moment…' : step === 'email' ? 'Send code' : 'Set new password'}
+          variant="primary"
+          onPress={step === 'email' ? sendCode : resetPassword}
+        />
+      </BottomBar>
     </KeyboardAvoidingView>
   );
 }
@@ -155,16 +159,18 @@ function createStyles(Colors: ColorPalette) {
       gap: Spacing.sm,
     },
     label: {
-      fontFamily: Fonts.bodyBold,
-      fontSize: Type.small,
-      color: Colors.muted,
+      fontFamily: Fonts.headingBold,
+      fontSize: Type.body,
+      color: Colors.ink,
     },
     input: {
-      borderBottomWidth: 1.5,
-      borderBottomColor: Colors.ink,
-      paddingVertical: Spacing.sm,
+      minHeight: 52,
+      borderRadius: 14,
+      backgroundColor: Colors.background,
+      paddingHorizontal: Spacing.lg,
+      paddingVertical: Spacing.md,
       fontFamily: Fonts.bodyRegular,
-      fontSize: Type.body,
+      fontSize: 17,
       color: Colors.ink,
     },
     error: {
@@ -174,10 +180,10 @@ function createStyles(Colors: ColorPalette) {
     },
     link: {
       fontFamily: Fonts.bodyBold,
-      fontSize: Type.small,
-      color: Colors.ink,
-      textDecorationLine: 'underline',
+      fontSize: Type.body,
+      color: Colors.accentText,
       textAlign: 'center',
+      paddingVertical: Spacing.md,
     },
   });
 }
