@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { Button } from '@/components/button';
+import { BottomBar, FormCard } from '@/components/form';
 import { ChipSelect } from '@/components/chip-select';
 import { PhotoPicker } from '@/components/photo-picker';
 import { WrenchIcon } from '@/components/icons';
@@ -213,11 +214,15 @@ export default function ListPartScreen() {
       />
 
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+        <FormCard>
         <View style={styles.field}>
           <Text style={styles.label}>Photos</Text>
           <PhotoPicker photos={photos} onChange={setPhotos} max={5} hint="The first one is the cover" keep={savedPhotos} />
         </View>
 
+        </FormCard>
+
+        <FormCard>
         <View style={styles.field}>
           <Text style={styles.label}>Part name</Text>
           <TextInput
@@ -245,6 +250,9 @@ export default function ListPartScreen() {
           />
         </View>
 
+        </FormCard>
+
+        <FormCard>
         <View style={styles.row}>
           <View style={[styles.field, styles.flex1]}>
             <Text style={styles.label}>Price (USD)</Text>
@@ -271,6 +279,9 @@ export default function ListPartScreen() {
           </View>
         ) : null}
 
+        </FormCard>
+
+        <FormCard>
         <View style={styles.field}>
           <Text style={styles.label}>Description (optional)</Text>
           <TextInput
@@ -284,13 +295,17 @@ export default function ListPartScreen() {
           />
         </View>
 
-        <Button label={busy ? 'One moment…' : editing ? 'Save changes' : 'Post listing'} variant="primary" onPress={handleSubmit} />
+        </FormCard>
+
         {!approved && !editing && (
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/become-supplier')}>
             <Text style={styles.supplierLink}>Selling in bulk, local or overseas? Become a verified supplier</Text>
           </Pressable>
         )}
       </ScrollView>
+      <BottomBar>
+        <Button label={busy ? 'One moment…' : editing ? 'Save changes' : 'Post listing'} variant="primary" onPress={handleSubmit} />
+      </BottomBar>
     </KeyboardAvoidingView>
   );
 }
@@ -303,7 +318,7 @@ function createStyles(Colors: ColorPalette) {
   },
   form: {
     padding: Spacing.xl,
-    gap: Spacing.xl,
+    gap: Spacing.md,
   },
   field: {
     gap: Spacing.sm,
@@ -316,16 +331,18 @@ function createStyles(Colors: ColorPalette) {
     flex: 1,
   },
   label: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.muted,
+    fontFamily: Fonts.headingBold,
+    fontSize: Type.body,
+    color: Colors.ink,
   },
   input: {
-    borderBottomWidth: 1.5,
-    borderBottomColor: Colors.ink,
-    paddingVertical: Spacing.sm,
+    minHeight: 52,
+    borderRadius: 14,
+    backgroundColor: Colors.background,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
     fontFamily: Fonts.bodyRegular,
-    fontSize: Type.body,
+    fontSize: 17,
     color: Colors.ink,
   },
   supplierLink: {
@@ -336,7 +353,7 @@ function createStyles(Colors: ColorPalette) {
     textAlign: 'center',
   },
   textarea: {
-    minHeight: 64,
+    minHeight: 104,
     textAlignVertical: 'top',
   },
 });

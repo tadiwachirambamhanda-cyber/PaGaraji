@@ -56,3 +56,7 @@ Done when every screen listed under Files matches those mockups in light and dar
 ## Questions
 
 None. The owner approved the mockups ("plan and build").
+
+## Changes from the plan
+
+- Post keeps its Request / Sell / Open requests tabs as orange-underlined tabs (the same as Activity), not the pill switch drawn in the mockup. They already match the brand, and the pill switch is used for choices inside a form.

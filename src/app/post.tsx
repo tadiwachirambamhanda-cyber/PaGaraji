@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 
 import { Button } from '@/components/button';
+import { BottomBar, FormCard } from '@/components/form';
 import { CategoryTabs } from '@/components/category-tabs';
 import { ChipSelect } from '@/components/chip-select';
 import { LocationPickerMap } from '@/components/location-picker-map';
@@ -382,6 +383,7 @@ export default function PostScreen() {
             <BrowsePanel />
           ) : (
             <>
+              <FormCard>
               <View style={styles.field}>
                 <Text style={styles.label}>Part name</Text>
                 <TextInput
@@ -404,6 +406,9 @@ export default function PostScreen() {
                 />
               </View>
 
+              </FormCard>
+
+              <FormCard>
               <View style={styles.field}>
                 <Text style={styles.label}>Category</Text>
                 <ChipSelect options={CATEGORY_OPTIONS} value={categoryId} onChange={setCategoryId} />
@@ -414,6 +419,9 @@ export default function PostScreen() {
                 <SegmentedControl options={SOURCES} value={source} onChange={setSource} />
               </View>
 
+              </FormCard>
+
+              <FormCard>
               <View style={styles.field}>
                 <Text style={styles.label}>Your budget, USD (optional)</Text>
                 <TextInput
@@ -431,6 +439,9 @@ export default function PostScreen() {
                 )}
               </View>
 
+              </FormCard>
+
+              <FormCard>
               <View style={styles.field}>
                 <Text style={styles.label}>Exact location</Text>
                 <LocationPickerMap value={pin} onChange={setPin} />
@@ -453,11 +464,16 @@ export default function PostScreen() {
                 />
               </View>
 
-              <Button label={busy ? 'One moment…' : 'Post request'} variant="primary" onPress={handleSubmit} />
+              </FormCard>
             </>
           )}
         </View>
       </ScrollView>
+      {mode === 'new' && (
+        <BottomBar>
+          <Button label={busy ? 'One moment…' : 'Post request'} variant="primary" onPress={handleSubmit} />
+        </BottomBar>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -477,34 +493,36 @@ function createStyles(Colors: ColorPalette) {
   },
   form: {
     padding: Spacing.xl,
-    gap: Spacing.xl,
+    gap: Spacing.md,
   },
   pressed: {
     opacity: 0.6,
   },
   field: {
-    gap: Spacing.xs,
+    gap: Spacing.sm,
   },
   label: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.muted,
-  },
-  input: {
-    borderBottomWidth: 1.5,
-    borderBottomColor: Colors.ink,
-    paddingVertical: Spacing.sm,
-    fontFamily: Fonts.bodyRegular,
+    fontFamily: Fonts.headingBold,
     fontSize: Type.body,
     color: Colors.ink,
   },
+  input: {
+    minHeight: 52,
+    borderRadius: 14,
+    backgroundColor: Colors.background,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    fontFamily: Fonts.bodyRegular,
+    fontSize: 17,
+    color: Colors.ink,
+  },
   textarea: {
-    minHeight: 64,
+    minHeight: 104,
     textAlignVertical: 'top',
   },
   priceGuidance: {
     fontFamily: Fonts.bodyRegular,
-    fontSize: Type.caption,
+    fontSize: Type.small,
     color: Colors.muted,
   },
   demandBanner: {

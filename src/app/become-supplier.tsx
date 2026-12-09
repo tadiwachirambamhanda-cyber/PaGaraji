@@ -3,6 +3,7 @@ import { useCallback, useState, useMemo } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { BottomBar } from '@/components/form';
 import { ChipSelect } from '@/components/chip-select';
 import { ScreenHeader } from '@/components/screen-header';
 import { SegmentedControl } from '@/components/segmented-control';
@@ -204,17 +205,19 @@ export default function BecomeSupplierScreen() {
           </View>
         </View>
 
-        {!locked && (
+        <Text style={styles.note}>
+          {backendEnabled ? 'We review every application by hand.' : 'Your details are saved on this device.'}
+        </Text>
+      </ScrollView>
+      {!locked && (
+        <BottomBar>
           <Button
             label={busy ? 'One moment…' : existing ? 'Update details' : backendEnabled ? 'Send application' : 'Save'}
             variant="primary"
             onPress={handleSubmit}
           />
-        )}
-        <Text style={styles.note}>
-          {backendEnabled ? 'We review every application by hand.' : 'Your details are saved on this device.'}
-        </Text>
-      </ScrollView>
+        </BottomBar>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -241,8 +244,12 @@ function createStyles(Colors: ColorPalette) {
   status: {
     alignSelf: 'flex-start',
   },
+  // The fields sit in one white rounded card, like the other forms.
   fields: {
-    gap: Spacing.xl,
+    backgroundColor: Colors.card,
+    borderRadius: 20,
+    padding: Spacing.lg,
+    gap: Spacing.lg,
   },
   fieldsLocked: {
     opacity: 0.6,
@@ -251,21 +258,23 @@ function createStyles(Colors: ColorPalette) {
     gap: Spacing.sm,
   },
   label: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.muted,
+    fontFamily: Fonts.headingBold,
+    fontSize: Type.body,
+    color: Colors.ink,
   },
   hint: {
     fontFamily: Fonts.bodyRegular,
-    fontSize: Type.caption,
+    fontSize: Type.small,
     color: Colors.muted,
   },
   input: {
-    borderBottomWidth: 1.5,
-    borderBottomColor: Colors.ink,
-    paddingVertical: Spacing.sm,
+    minHeight: 52,
+    borderRadius: 14,
+    backgroundColor: Colors.background,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
     fontFamily: Fonts.bodyRegular,
-    fontSize: Type.body,
+    fontSize: 17,
     color: Colors.ink,
   },
   note: {
