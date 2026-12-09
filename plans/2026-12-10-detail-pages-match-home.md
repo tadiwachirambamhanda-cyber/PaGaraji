@@ -74,3 +74,7 @@ None. The owner approved the mockups.
 - Request, seller after offering (light and dark): an orange $45 tag, "Waiting for the buyer", the message in quotes, and a red "Withdraw offer" link.
 - Request, buyer with no offers: the orange top (unchanged) and the shared "No offers yet" empty screen.
 - Not checked: sending a real offer and the keyboard on a phone. Both need a signed-in account and real data, so they're for the owner's phone.
+
+## Codex review
+
+- Round 1: PASS, no findings.
