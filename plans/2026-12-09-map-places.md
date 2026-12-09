@@ -145,3 +145,5 @@ Measured on the central Harare test page:
 | 16 | 34 | 58 |
 
 Garages and fuel still show in colour at every step. The city view (zoom 11) still has none.
+
+**Codex review of the follow-up (2026-12-09):** `VERDICT: PASS`, no findings.
