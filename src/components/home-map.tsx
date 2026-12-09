@@ -9,9 +9,9 @@ import { matchSuburb } from '@/data/suburb-coordinates';
 import { selectionChange, tapLight } from '@/lib/haptics';
 import { useDeviceLocation } from '@/lib/location';
 import { clusterPoints, type MapPoint } from '@/lib/map-clusters';
+import { useQuietMapProps } from '@/lib/map-style';
 import { useReducedMotion } from '@/lib/reduced-motion';
 import type { PartRequest } from '@/store/my-requests';
-import { useSettings } from '@/store/settings';
 import { Fonts, Shadows, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
 // react-native-maps has no web renderer — only require it off web, so the web
@@ -46,9 +46,9 @@ type HomeMapProps = {
 export function HomeMap({ listings, requests = [], topInset, bottomInset }: HomeMapProps) {
   const Colors = useColors();
   const reduceMotion = useReducedMotion();
-  const { themeMode } = useSettings();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   const router = useRouter();
+  const quietMap = useQuietMapProps();
   const { coordinate } = useDeviceLocation();
   const mapRef = useRef<import('react-native-maps').default>(null);
   const [filter, setFilter] = useState<MapFilter>('All');
@@ -160,7 +160,7 @@ export function HomeMap({ listings, requests = [], topInset, bottomInset }: Home
         ref={mapRef}
         style={StyleSheet.absoluteFill}
         provider={PROVIDER_DEFAULT}
-        userInterfaceStyle={themeMode === 'dark' ? 'dark' : 'light'}
+        {...quietMap}
         // Centres the map on the part you can see, between the chips and the sheet.
         mapPadding={{ top: mapTop, right: 0, bottom: bottomInset, left: 0 }}
         onPress={(event) => {

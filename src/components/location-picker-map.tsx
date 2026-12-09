@@ -5,6 +5,7 @@ import { BottomSheet } from '@/components/bottom-sheet';
 import { Button } from '@/components/button';
 import { LocationIcon } from '@/components/icons';
 import { useDeviceLocation, type Coordinate } from '@/lib/location';
+import { useQuietMapProps } from '@/lib/map-style';
 import { Fonts, Radii, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
 // react-native-maps has no web renderer — only require it off web.
@@ -33,6 +34,7 @@ function PickerSheet({
   onClose: () => void;
 }) {
   const Colors = useColors();
+  const quietMap = useQuietMapProps();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   const [pending, setPending] = useState<Coordinate>(initial);
 
@@ -46,7 +48,7 @@ function PickerSheet({
       <View style={styles.mapBox}>
         <MapView
           style={StyleSheet.absoluteFill}
-          userInterfaceStyle={Platform.OS === 'ios' ? 'dark' : undefined}
+          {...quietMap}
           initialRegion={{ ...initial, latitudeDelta: 0.05, longitudeDelta: 0.05 }}
           onRegionChangeComplete={(region: { latitude: number; longitude: number }) =>
             setPending({ latitude: region.latitude, longitude: region.longitude })
