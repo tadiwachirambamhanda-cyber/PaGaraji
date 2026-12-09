@@ -1,12 +1,15 @@
 import { useRouter } from 'expo-router';
 import { useState, useMemo } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { type Deal } from '@/lib/offers';
 import { refreshAll } from '@/lib/refresh';
 import { timeAgo } from '@/lib/time';
 import { useMyDeals, useMyDealsHydrated } from '@/store/deal-history';
 import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { CheckIcon } from '@/components/icons';
+import { EmptyState } from '@/components/empty-state';
+import { RowListSkeleton } from '@/components/skeleton';
 
 function DealRow({ deal, onPress, onRebook }: { deal: Deal; onPress: () => void; onRebook: () => void }) {
   const Colors = useColors();
@@ -64,12 +67,14 @@ export function DealHistoryList() {
       }
       ListEmptyComponent={
         !hydrated ? (
-          <ActivityIndicator color={Colors.muted} style={styles.loading} />
+          <RowListSkeleton rows={3} />
         ) : (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyTitle}>No deals yet</Text>
-            <Text style={styles.emptyText}>Once you buy or sell through a request, it’ll show up here.</Text>
-          </View>
+          <EmptyState
+            icon={<CheckIcon size={44} color={Colors.ink} />}
+            title="No deals yet"
+            text="Once you buy or sell through a request, the deal shows up here."
+            action={{ label: 'Post what you need', onPress: () => router.push('/post') }}
+          />
         )
       }
       renderItem={({ item }) => (

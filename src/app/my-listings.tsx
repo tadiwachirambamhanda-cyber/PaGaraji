@@ -1,14 +1,16 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState, useMemo } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
-import { PlusIcon } from '@/components/icons';
+import { PlusIcon, WrenchIcon } from '@/components/icons';
 import { ScreenHeader } from '@/components/screen-header';
 import { ListingCard } from '@/components/listing-card';
 import { refreshAll } from '@/lib/refresh';
 import { useMyListings } from '@/store/my-listings';
 import { useRemoteListingsHydrated } from '@/store/remote-listings';
 import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { EmptyState } from '@/components/empty-state';
+import { ListingGridSkeleton } from '@/components/skeleton';
 
 export default function MyListingsScreen() {
   const Colors = useColors();
@@ -55,14 +57,14 @@ export default function MyListingsScreen() {
         }
         ListEmptyComponent={
           hydrated ? (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyTitle}>Nothing listed yet</Text>
-              <Text style={styles.emptyText}>Tap “List a part” to post your first item, local or imported.</Text>
-            </View>
+            <EmptyState
+              icon={<WrenchIcon size={44} color={Colors.ink} />}
+              title="Nothing listed yet"
+              text="Post your first part, local or imported, and buyers across Zim can find it."
+              action={{ label: 'List a part', onPress: () => router.push('/list-part') }}
+            />
           ) : (
-            <View style={styles.emptyState}>
-              <ActivityIndicator color={Colors.muted} />
-            </View>
+            <ListingGridSkeleton />
           )
         }
         renderItem={({ item }) => <ListingCard listing={item} half />}

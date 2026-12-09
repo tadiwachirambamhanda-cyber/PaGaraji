@@ -3,7 +3,6 @@ import { useRouter } from 'expo-router';
 import { useState, useMemo } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Button } from '@/components/button';
 import { PhotoViewer } from '@/components/photo-viewer';
 import { Stamp } from '@/components/stamp';
 import { Stitch } from '@/components/stitch';
@@ -18,6 +17,8 @@ import { timeAgo } from '@/lib/time';
 import { matchListings, useMyRequests, type PartRequest } from '@/store/my-requests';
 import { useAllListings } from '@/store/my-listings';
 import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { SearchIcon } from '@/components/icons';
+import { EmptyState } from '@/components/empty-state';
 
 const CATEGORY_OPTIONS = [{ id: 'any', label: 'Any category' }, ...categories.filter((c) => c.id !== 'all')];
 
@@ -180,13 +181,12 @@ export function MyRequestsList({ onPostNew }: { onPostNew: () => void }) {
   if (requests.length === 0) {
     return (
       <ScrollView contentContainerStyle={styles.emptyScroll} refreshControl={refreshControl}>
-        <View style={styles.emptyState}>
-          <Text style={styles.emptyTitle}>No requests yet</Text>
-          <Text style={styles.emptyText}>Post one and any matching listings will show up here.</Text>
-          <View style={styles.emptyButton}>
-            <Button label="Post a request" variant="outline" onPress={onPostNew} />
-          </View>
-        </View>
+        <EmptyState
+          icon={<SearchIcon size={44} color={Colors.ink} />}
+          title="No requests yet"
+          text="Post what you need and a price you’d pay. Matching parts and sellers’ offers show up here."
+          action={{ label: 'Post a request', onPress: onPostNew }}
+        />
       </ScrollView>
     );
   }

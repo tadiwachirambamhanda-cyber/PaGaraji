@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { tapLight } from '@/lib/haptics';
-import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { Fonts, Spacing, useColors, type ColorPalette } from '@/theme';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'whatsapp';
 
@@ -41,34 +41,32 @@ function createStyles(Colors: ColorPalette) {
       alignItems: 'center',
       justifyContent: 'center',
       gap: Spacing.sm,
-      paddingVertical: Spacing.lg,
+      minHeight: 56,
+      paddingVertical: Spacing.md,
       paddingHorizontal: Spacing.xl,
-      borderRadius: 12,
+      borderRadius: 18,
     },
     pressed: {
       opacity: 0.85,
       transform: [{ scale: 0.98 }],
     },
     label: {
-      fontFamily: Fonts.bodyBold,
-      fontSize: Type.body,
+      fontFamily: Fonts.headingBold,
+      fontSize: 17,
     },
   });
 
   const variantStyles = StyleSheet.create({
-    // The border is the same trick the active chips/segmented-control/stamps
-    // already use: `ink` on top of `header` is invisible in light mode (both are
-    // the same charcoal) but a crisp light edge in dark mode, since `ink` flips
-    // light while `header` stays a dark fill — gives the button a clear outline
-    // instead of a flat block that barely reads against a dark screen.
-    primary: { backgroundColor: Colors.header, borderWidth: 1.5, borderColor: Colors.ink },
+    // The main action everywhere is the brand orange, the same as Home's "Ask sellers".
+    primary: { backgroundColor: Colors.accent },
     secondary: { backgroundColor: Colors.accent },
     outline: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: Colors.ink },
     whatsapp: { backgroundColor: Colors.whatsapp },
   });
 
   const variantLabelStyles = StyleSheet.create({
-    primary: { color: '#FFFFFF' },
+    // Constant dark ink on the constant orange fill, in both themes.
+    primary: { color: Colors.accentInk },
     // Sits on the constant accent fill, not the screen background — needs the
     // matching constant ink (`accentInk`), not `ink` (which now flips light in
     // dark mode and would wash out against the still-orange fill).

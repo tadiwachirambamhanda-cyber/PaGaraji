@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState, useMemo } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Stamp } from '@/components/stamp';
 import { type SellerOffer } from '@/lib/offers';
@@ -8,6 +8,9 @@ import { refreshAll } from '@/lib/refresh';
 import { timeAgo } from '@/lib/time';
 import { useMyOffers, useMyOffersHydrated } from '@/store/my-offers';
 import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { ChatIcon } from '@/components/icons';
+import { EmptyState } from '@/components/empty-state';
+import { RowListSkeleton } from '@/components/skeleton';
 
 function statusColor(status: SellerOffer['status'], Colors: ColorPalette) {
   if (status === 'accepted') return Colors.accentText;
@@ -63,9 +66,7 @@ export function MyOffersList() {
 
   if (!hydrated) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator color={Colors.muted} />
-      </View>
+      <RowListSkeleton />
     );
   }
 
@@ -74,10 +75,12 @@ export function MyOffersList() {
       <ScrollView
         contentContainerStyle={styles.emptyScroll}
         refreshControl={<RefreshControl refreshing={refreshing} tintColor={Colors.ink} onRefresh={refresh} />}>
-        <View style={styles.emptyState}>
-          <Text style={styles.emptyTitle}>No offers yet</Text>
-          <Text style={styles.emptyText}>Bid on an open request from Post → Open requests, and it’ll show up here.</Text>
-        </View>
+        <EmptyState
+          icon={<ChatIcon size={44} color={Colors.ink} />}
+          title="No offers yet"
+          text="Name your price on something a buyer needs, and your offer shows up here."
+          action={{ label: 'See open requests', onPress: () => router.push('/post?view=browse') }}
+        />
       </ScrollView>
     );
   }

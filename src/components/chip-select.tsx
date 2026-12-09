@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { selectionChange } from '@/lib/haptics';
-import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { Fonts, Type, useColors, type ColorPalette } from '@/theme';
 
 type ChipOption = { id: string; label: string };
 
@@ -12,12 +12,12 @@ type ChipSelectProps = {
   onChange: (id: string) => void;
 };
 
-/** Scrolling row of stamp-style choices. */
+/** Pill choices that wrap onto more rows, so none is ever cut off at the screen edge. */
 export function ChipSelect({ options, value, onChange }: ChipSelectProps) {
   const Colors = useColors();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+    <View style={styles.row}>
       {options.map((option) => {
         const active = value === option.id;
         return (
@@ -25,9 +25,9 @@ export function ChipSelect({ options, value, onChange }: ChipSelectProps) {
             accessibilityRole="button"
             key={option.id}
             accessibilityState={{ selected: active }}
-            // The chip is 35 tall; this makes the tap area 45 without changing how it looks.
-            hitSlop={{ top: 5, bottom: 5 }}
-            style={[styles.chip, active ? styles.chipActive : styles.chipInactive]}
+            // The chip is 40 tall; this makes the tap area 44 without changing how it looks.
+            hitSlop={{ top: 2, bottom: 2 }}
+            style={({ pressed }) => [styles.chip, active ? styles.chipActive : styles.chipInactive, pressed && styles.pressed]}
             onPress={() => {
               selectionChange();
               onChange(option.id);
@@ -36,34 +36,41 @@ export function ChipSelect({ options, value, onChange }: ChipSelectProps) {
           </Pressable>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }
 
 function createStyles(Colors: ColorPalette) {
   return StyleSheet.create({
     row: {
-      gap: Spacing.sm,
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
     },
     chip: {
+      minHeight: 40,
+      justifyContent: 'center',
       paddingHorizontal: 14,
-      paddingVertical: 9,
-      borderRadius: 10,
+      borderRadius: 20,
       borderWidth: 1.5,
     },
+    // `ink` flips with the theme: a charcoal pill in light mode, a light pill in dark mode.
     chipActive: {
-      backgroundColor: Colors.header,
+      backgroundColor: Colors.ink,
       borderColor: Colors.ink,
     },
     chipInactive: {
       borderColor: Colors.line,
     },
+    pressed: {
+      opacity: 0.8,
+    },
     label: {
-      fontFamily: Fonts.headingSemiBold,
-      fontSize: Type.small,
+      fontFamily: Fonts.bodyBold,
+      fontSize: Type.body,
     },
     labelActive: {
-      color: '#FFFFFF',
+      color: Colors.background,
     },
     labelInactive: {
       color: Colors.ink,
