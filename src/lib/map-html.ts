@@ -40,6 +40,8 @@ export type MapPalette = {
   iconInk: string;
   iconCar: string;
   iconFuel: string;
+  /** The quieter grey badges for everyday places (schools, food, shops…). */
+  iconPlace: string;
 };
 
 export const LIGHT_MAP: MapPalette = {
@@ -64,6 +66,7 @@ export const LIGHT_MAP: MapPalette = {
   iconInk: '#211D18',
   iconCar: '#FF6A00',
   iconFuel: '#2F7D45',
+  iconPlace: '#7D817A',
 };
 
 export const DARK_MAP: MapPalette = {
@@ -87,6 +90,7 @@ export const DARK_MAP: MapPalette = {
   iconInk: '#F1F2F0',
   iconCar: '#E8650F',
   iconFuel: '#2F7D45',
+  iconPlace: '#5A5E57',
 };
 
 export type LatLng = { latitude: number; longitude: number };
@@ -231,6 +235,26 @@ export function buildMapHtml({ center, delta, dark, interactive }: PageOptions):
         l.paint['text-color'] = strong ? c.labelStrong : c.label; l.paint['text-halo-color'] = c.labelHalo; l.paint['text-halo-width'] = 1.4;
       }
     });
+    // Everyday places as quiet grey badges, only from street zoom. Added before the garage/fuel
+    // layer so that layer is placed first and wins any collision; better-known places (lower
+    // rank) are placed before lesser ones, and the rest hide when crowded.
+    var groupOf = ['match', ['get', 'class']];
+    Object.keys(PLACE_GROUPS).forEach(function (group) { groupOf.push(PLACE_GROUPS[group], 'pg-' + group); });
+    groupOf.push('');
+    style.layers.push({
+      id: 'pg-poi', type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 15,
+      filter: ['!=', groupOf, ''],
+      layout: {
+        'icon-image': groupOf,
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 15, 0.85, 17, 1],
+        'icon-allow-overlap': false,
+        'symbol-sort-key': ['coalesce', ['get', 'rank'], 99],
+        'text-field': ['step', ['zoom'], '', 16, ['coalesce', ['get', 'name:latin'], ['get', 'name']]],
+        'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true,
+        'text-max-width': 8,
+      },
+      paint: { 'text-color': c.label, 'text-halo-color': c.labelHalo, 'text-halo-width': 1.4 },
+    });
     // Our own place icons: only what matters when you're after a part (garages, car shops, fuel).
     style.layers.push({
       id: 'pg-places', type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 13,
@@ -247,26 +271,52 @@ export function buildMapHtml({ center, delta, dark, interactive }: PageOptions):
     return style;
   }
 
-  // Round badge icons drawn in our colours (wrench for garages and car shops, pump for fuel).
+  // Which OpenFreeMap place types ("class") belong to each grey badge. Anything else isn't drawn.
+  var PLACE_GROUPS = {
+    school: ['school', 'college'],
+    health: ['hospital', 'pharmacy', 'dentist', 'doctors'],
+    food: ['restaurant', 'fast_food', 'cafe', 'bar', 'beer', 'ice_cream'],
+    shop: ['shop', 'grocery', 'clothing_store', 'hardware', 'furniture', 'mobile_phone', 'electronics', 'bakery', 'butcher', 'shoe', 'jewelry', 'books', 'gift', 'florist', 'optician', 'alcohol_shop'],
+    bank: ['bank'],
+    police: ['police'],
+    worship: ['place_of_worship'],
+    lodging: ['lodging'],
+    bus: ['bus'],
+    park: ['park', 'playground', 'stadium'],
+  };
+
+  // Round badge icons drawn in our colours: bright for garages and fuel, small and grey for everyday places.
   var GLYPHS = {
     'pg-car': { color: 'iconCar', path: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3.6 17.4a1.5 1.5 0 0 0 2.1 2.1l5.7-5.7a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.1-.6-.6-2.1z' },
     'pg-fuel': { color: 'iconFuel', path: 'M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20M3.5 20h12M7 8h5M14 10h1.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 0 3 0V8.5L17.5 6' },
+    'pg-school': { color: 'iconPlace', small: true, path: 'M3 5.5h6a3 3 0 0 1 3 3V20a2.5 2.5 0 0 0-2.5-2.5H3zM21 5.5h-6a3 3 0 0 0-3 3V20a2.5 2.5 0 0 1 2.5-2.5H21z' },
+    'pg-health': { color: 'iconPlace', small: true, path: 'M12 4.5v15M4.5 12h15' },
+    'pg-food': { color: 'iconPlace', small: true, path: 'M6 3v6a2.5 2.5 0 0 0 5 0V3M8.5 3v18M17 21V3c-2.5 1.5-3.5 5-3 9h3' },
+    'pg-shop': { color: 'iconPlace', small: true, path: 'M5 8h14l-1.2 12.5H6.2zM9 8V6.5a3 3 0 0 1 6 0V8' },
+    'pg-bank': { color: 'iconPlace', small: true, path: 'M3 9.5 12 4l9 5.5M5.5 10v8M10 10v8M14 10v8M18.5 10v8M3 20.5h18' },
+    'pg-police': { color: 'iconPlace', small: true, path: 'M12 3.5l7.5 3v5c0 4.5-3.2 7.8-7.5 9.5-4.3-1.7-7.5-5-7.5-9.5v-5z' },
+    'pg-worship': { color: 'iconPlace', small: true, path: 'M12 3v18M6.5 8.5h11' },
+    'pg-lodging': { color: 'iconPlace', small: true, path: 'M3 19V6M3 15h18v4M21 15v-2.5A2.5 2.5 0 0 0 18.5 10H11v5M6.5 12.5h1' },
+    'pg-bus': { color: 'iconPlace', small: true, path: 'M6.5 4h11A2.5 2.5 0 0 1 20 6.5V17H4V6.5A2.5 2.5 0 0 1 6.5 4zM4 11.5h16M7.5 17v2.5M16.5 17v2.5' },
+    'pg-park': { color: 'iconPlace', small: true, path: 'M12 21v-6.5M12 3l6.5 9.5h-13z' },
   };
   function addIcon(name) {
-    var c = CONFIG.palette, size = 30, ratio = 2;
+    var c = CONFIG.palette, ratio = 2;
     var g = GLYPHS[name];
     if (!g || map.hasImage(name)) return;
+    // 30px badge for garages and fuel, 24px for everyday places; the symbol scales with the circle.
+    var size = g.small ? 24 : 30, mid = size / 2, radius = mid - 3, scale = radius * 0.05;
     (function () {
       var canvas = document.createElement('canvas');
       canvas.width = canvas.height = size * ratio;
       var ctx = canvas.getContext('2d');
       ctx.scale(ratio, ratio);
       ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
-      ctx.beginPath(); ctx.arc(15, 15, 12, 0, Math.PI * 2); ctx.fillStyle = c[g.color]; ctx.fill();
+      ctx.beginPath(); ctx.arc(mid, mid, radius, 0, Math.PI * 2); ctx.fillStyle = c[g.color]; ctx.fill();
       ctx.shadowColor = 'transparent';
       ctx.lineWidth = 2; ctx.strokeStyle = c.iconBg; ctx.stroke();
-      ctx.save(); ctx.translate(7.8, 7.8); ctx.scale(0.6, 0.6);
-      ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#FFFFFF';
+      ctx.save(); ctx.translate(mid - 12 * scale, mid - 12 * scale); ctx.scale(scale, scale);
+      ctx.lineWidth = g.small ? 2.6 : 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#FFFFFF';
       ctx.stroke(new Path2D(g.path)); ctx.restore();
       map.addImage(name, ctx.getImageData(0, 0, size * ratio, size * ratio), { pixelRatio: ratio });
     })();

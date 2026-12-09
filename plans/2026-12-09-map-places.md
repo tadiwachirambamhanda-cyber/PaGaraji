@@ -99,3 +99,22 @@ The map only runs on the phone, not on the website (the site shows "Open PaGaraj
 ## Questions
 
 None: option 1 was chosen, and the categories follow what the owner listed (restaurants, schools, "all that other stuff").
+
+## Changes from the plan
+
+- Steps 1–3 were built in one commit: the groups, badges and layer are one small change in `src/lib/map-html.ts`.
+- The food group also includes `beer` (beer gardens), and the shop group includes bakeries, butchers, shoes, jewellery, books, gifts, florists, opticians and bottle stores. All of them are in the map data for Harare.
+
+## Verification (2026-12-09)
+
+| Check | Result |
+|---|---|
+| Project checks | Typecheck and lint pass; `expo-doctor` 20/20; `expo export --platform all` builds |
+| Map page check | Light and dark PASS, including `pg-poi` and all ten badge names |
+| Street zoom (16, central Harare, light) | 30 grey badges drawn: shops, banks, food, hotels, churches, health, park; plus 1 garage (Dulys) and 4 fuel stations still shown in colour |
+| Names (zoom 17) | Place names under the badges (e.g. Miekles Hotel, Africa Unity Square) |
+| City zoom (11) | 0 grey badges: as clean as before |
+| Dark mode (zoom 16.3) | Darker grey badges, names readable |
+| Phone | Owner to check in Expo Go (Home → zoom into a street) |
+
+The test pages were temporary files in `public/`, deleted before this commit.
