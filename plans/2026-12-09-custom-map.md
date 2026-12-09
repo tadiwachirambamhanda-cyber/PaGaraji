@@ -56,3 +56,24 @@ We copy how Havenly's map was built (Havenly commit b29ab90, `src/screens/MapScr
 
 ## Questions
 None. The earlier questions (Apple account, Expo account) no longer apply, because this way runs in Expo Go.
+
+## Changes from the plan
+- Base style is OpenFreeMap's Positron (already free of shop icons), repainted in our palette before the map is created, so there's no flash of the original colours.
+- MapLibre GL JS is pinned to 5.24.1 from unpkg with integrity fingerprints, so the phone only runs the exact files we checked.
+- Dark mode: dark tags vanished on the dark map, so dark-mode tags and circles are light (#F1F2F0) with dark text; orange stays orange.
+- Tags inside the map use the phone's system font (bold), not Archivo, so the page doesn't need to load fonts from Google.
+- The map credit sits top-right just under the chips, so the request sheet and the find-me button never cover it.
+- Count circles still come from `map-clusters.ts` in the app (not inside the page). The page reports what's visible and the app sends back tags and circles, so the grouping code and its tests stay as they are.
+- Your blue dot shows only once location permission is given (as Apple/Google did).
+
+## Verification
+- `npm run typecheck`, `npm run lint`, `npx expo-doctor` (20/20) and `npx expo export --platform all` pass on aefb616.
+- `node --experimental-strip-types scripts/check-map-page.mts`: light PASS, dark PASS.
+- `grep -r react-native-maps src package.json app.json` finds nothing.
+- The map page, tested on its own in a phone-sized browser with sample tags:
+  - Light: grey map, white roads, suburb names (Avondale, Msasa, Mbare…), and the "$45" tag sits on Avondale.
+  - Dark: matching dark map with light tags.
+  - The count circle, blue dot and map credit all draw.
+  - Tapping a tag or circle sends its message (`marker:a`, `marker:c`), and a tag's tap area measures 54 × 44.
+- Website Home still shows "Map view / Open PaGaraji on your phone…" with no errors.
+- **Not yet checked, needs your phone in Expo Go:** Home, "Drop your pin" and the live map inside the app; taps on tags opening the card; circles zooming in; chips; the find-me button; dark mode switching; smoothness.
