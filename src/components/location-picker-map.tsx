@@ -4,13 +4,10 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BottomSheet } from '@/components/bottom-sheet';
 import { Button } from '@/components/button';
 import { LocationIcon } from '@/components/icons';
+import { WebMap } from '@/components/web-map';
 import { useDeviceLocation, type Coordinate } from '@/lib/location';
-import { useQuietMapProps } from '@/lib/map-style';
 import { Fonts, Radii, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
-// react-native-maps has no web renderer — only require it off web.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const Maps = Platform.OS === 'web' ? null : (require('react-native-maps') as typeof import('react-native-maps'));
 
 type LocationPickerMapProps = {
   value: Coordinate | null;
@@ -34,25 +31,21 @@ function PickerSheet({
   onClose: () => void;
 }) {
   const Colors = useColors();
-  const quietMap = useQuietMapProps();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   const [pending, setPending] = useState<Coordinate>(initial);
 
-  if (!Maps) return null;
-  const MapView = Maps.default;
+  if (Platform.OS === 'web') return null;
 
   return (
     <BottomSheet visible={visible} onClose={onClose} maxHeight="80%">
       <Text style={styles.sheetTitle}>Drop your pin</Text>
       <Text style={styles.sheetSubtitle}>Move the map so the pin sits where you’d like sellers to find you.</Text>
       <View style={styles.mapBox}>
-        <MapView
+        <WebMap
           style={StyleSheet.absoluteFill}
-          {...quietMap}
-          initialRegion={{ ...initial, latitudeDelta: 0.05, longitudeDelta: 0.05 }}
-          onRegionChangeComplete={(region: { latitude: number; longitude: number }) =>
-            setPending({ latitude: region.latitude, longitude: region.longitude })
-          }
+          initialCenter={initial}
+          initialDelta={0.05}
+          onRegion={(region) => setPending(region.center)}
         />
         <View pointerEvents="none" style={styles.centerPin} />
       </View>
@@ -68,7 +61,7 @@ export function LocationPickerMap({ value, onChange }: LocationPickerMapProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const { coordinate: deviceCoordinate } = useDeviceLocation();
 
-  if (Platform.OS === 'web' || !Maps) {
+  if (Platform.OS === 'web') {
     return (
       <View style={styles.row}>
         <LocationIcon size={16} color={Colors.muted} />
