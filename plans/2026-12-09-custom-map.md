@@ -1,61 +1,58 @@
-# Our own map, like mockup A
+# Our own map, like mockup A (the Havenly way)
 
 ## Goal
 Every map in PaGaraji (Home, "Drop your pin", live location) looks like mockup A on both iPhone and Android: our greys, soft parks, quiet roads, no clutter, with light and dark versions. Today iPhone only gets Apple's muted style (PR #10), because Apple Maps can't be recoloured.
 
 ## Feature
 "Custom map" follow-up to the map redesign (plans/2026-12-09-map-pins.md, mockups at https://claude.ai/artifact/PFtN5gZPJV8iYBkJs28UAG).
-Done when: all three maps draw with our own style on iPhone and Android, Home keeps every behaviour from PR #9 (suburb tags, count circles, chips, preview card, find-me button), and the map credit (OpenStreetMap) shows as the licence requires.
+Done when: all three maps draw in our own colours on iPhone and Android inside Expo Go, Home keeps every behaviour from PR #9 (suburb tags, count circles, chips, preview card, find-me button), and the OpenStreetMap credit shows as the licence requires.
 
 ## How it works (in plain words)
-- **Map engine: MapLibre** (`@maplibre/maplibre-react-native`, v11.5.2, free and open source). It draws the map itself from raw map data, so we control every colour. It supports Expo through its own plugin and needs React Native 0.80 or later; we have 0.88.1.
-- **Map data: OpenFreeMap** (https://openfreemap.org), free with no key, no sign-up and no view limits. Commercial use is allowed. It has no uptime guarantee and can stop without notice, so the data address lives in one file and can be swapped for a paid provider (e.g. MapTiler) or our own server later.
-- **Our style:** a light and a dark style in our own code, using the app's palette (#ECEDEA ground, white roads, #D9E3D4 parks, muted labels), built on OpenFreeMap's data layers.
-- **The catch:** MapLibre can't run inside Expo Go. We need our own test version of the app (a "development build", made with Expo's free EAS build service). After installing it once, you open the app from that instead of Expo Go, and code changes still appear live like now.
+We copy how Havenly's map was built (Havenly commit b29ab90, `src/screens/MapScreen.tsx`):
+- **A web map inside the app.** The map runs in a WebView (a small browser window inside the app, `react-native-webview`, which Expo Go already includes). Havenly drew Mapbox there and recoloured every layer to its palette. That's why it worked in Expo Go and looked the same on both phones.
+- **One change from Havenly:** instead of Mapbox (which needs an account and a token, and bills past its free tier), we use **MapLibre GL JS**, Mapbox's free open-source twin, with **OpenFreeMap** map data. That means no key, no sign-up, no view limits, and commercial use is allowed. OpenFreeMap has no uptime guarantee, so its address lives in one place and can be swapped for Mapbox or MapTiler later.
+- **Recolouring:** like Havenly's `recolor()`, every road, park, water and label layer is painted in our palette after the map loads, with a light and a dark set. Shop icons, transit and 3D buildings are switched off.
+- **Native parts stay native:** the chips, preview card, find-me button and request sheet stay as they are, drawn by the app on top of the map. Only the map and its tags live in the web window. The two talk through messages: "tag tapped", "map moved", "zoom to these".
 
 ## Steps
-1. **Our own test app.** Add `expo-dev-client`, MapLibre and its plugin, the app's IDs (`com.pagaraji.app`), and an `eas.json` build file. Build one Android and one iPhone test version (iPhone as per Question 1). *See:* the app opens from the new test version and Home works as today.
-2. **Map style.** Write `src/data/map-style.ts` with the light and dark styles, pointing at OpenFreeMap's data. *Check:* a script runs MapLibre's style checker over both styles with no errors.
-3. **Home map on MapLibre.** Move Home to MapLibre with the same behaviour: suburb tags as on-map views, our count circles (`map-clusters.ts` keeps working from the visible area), chips, preview card, find-me button, your blue dot, and dark mode. *See:* on the phone, Home looks like mockup A and every tap from PR #9 still works.
-4. **"Drop your pin" on MapLibre.** Same centre-pin behaviour, our style. *See:* moving the map and tapping "Use this location" saves the spot as before.
-5. **Live location on MapLibre.** Both people's dots on our style. *See:* a chat with a shared location shows both dots.
-6. **Remove the old map library.** Delete `react-native-maps` and the Apple/Google style file from PR #10/#9. *Check:* nothing imports it, and typecheck, lint, expo-doctor and export pass.
+1. **The map page.** Add `react-native-webview` (`npx expo install`) and write `src/lib/map-html.ts`, which builds the web page: MapLibre GL JS, OpenFreeMap data, our light/dark recolouring, the visible map credit, and a small message bridge. *Check:* a script builds the page for light and dark and confirms it contains the tile address, the credit and no `undefined` values.
+2. **A shared map component.** `src/components/web-map.tsx` wraps the WebView. It sends the page tags, the user's dot, the theme and camera moves, and passes back taps and map moves. *See:* Home shows our grey map in Expo Go on your iPhone.
+3. **Home's tags on the new map.** Price tags with a point, count circles (our `map-clusters.ts`, now run inside the page from the visible area), the selected-tag ring, and your blue dot. Chips, card and find-me button keep working through messages. *See:* every tap from PR #9 works as before.
+4. **"Drop your pin" on the new map.** A centre pin, with "Use this location" reading the map's centre. *See:* the spot saves as before.
+5. **Live location on the new map.** Both people's dots. *See:* a chat with a shared location shows both dots.
+6. **Remove the old map library.** Delete `react-native-maps` and `src/lib/map-style.ts`. *Check:* nothing imports them.
 7. **Checks, phone test, /codex-review, /pr.**
 
 ## Files
-- New: `eas.json`, `src/data/map-style.ts`, a small style-check script in `scripts/`
-- Change: `package.json`, `package-lock.json`, `app.json` (plugins, app IDs), `src/components/home-map.tsx`, `src/components/location-picker-map.tsx`, `src/components/live-location-panel.tsx`
+- New: `src/lib/map-html.ts`, `src/components/web-map.tsx`, a small check script in `scripts/`
+- Change: `package.json`, `package-lock.json`, `app.json` (drop the react-native-maps plugin if listed), `src/components/home-map.tsx`, `src/components/location-picker-map.tsx`, `src/components/live-location-panel.tsx`
 - Remove: `src/lib/map-style.ts`, the `react-native-maps` package
-- No database changes. No new keys or secrets (OpenFreeMap needs none).
+- No database changes. No new keys or secrets.
 
 ## Checks
 - `npm run typecheck`, `npm run lint`, `npx expo-doctor` and `npx expo export --platform all --output-dir dist` all pass.
-- The style checker reports no errors for the light and dark styles.
+- The map-page check script passes for light and dark.
 - `grep -r react-native-maps src package.json` finds nothing.
-- On the phone, in the new test app:
+- On your phone in Expo Go:
   - Home looks like mockup A in light mode and has a matching dark version.
-  - Tags sit in their suburbs, crowded tags merge into circles that zoom in when tapped, chips filter with matching counts, and the card opens, opens the page, and closes.
+  - Tags sit in their suburbs, crowded tags merge into circles that zoom in when tapped, and chips filter with matching counts.
+  - Tapping a tag opens the card, the card opens the page, and tapping empty map closes it.
   - The find-me button moves to your blue dot.
   - "Drop your pin" saves the right spot, and a chat's live map shows both dots.
-  - The map credit (OpenStreetMap) is visible in a corner.
-  - Panning and zooming feel smooth on both phones.
-- The website still shows the "Open PaGaraji on your phone" message.
+  - The OpenStreetMap credit is visible in a corner.
+  - Panning and pinching feel smooth.
+- The website still shows the "Open PaGaraji on your phone" message (a real web map is a later feature, see Not doing).
 
 ## What could break
-- **Step 1 is the riskiest.** Leaving Expo Go changes how you open and test the app every day from now on, and an iPhone test build has Apple requirements (Question 1).
-- **Step 3 could change how taps on tags behave**, because MapLibre handles on-map views differently from the old library. Only the phone check can confirm it.
-- If OpenFreeMap is down, the map background goes blank (tags, chips and the sheet still work). The swap point in `map-style.ts` is the fix.
+- **Step 3 is the riskiest.** Taps now travel from the web window to the app as messages. A slow or dropped message would show as a tag that doesn't open its card, which only the phone check reveals.
+- **Speed:** a web map can feel a little less smooth than Apple Maps on older phones, and it needs an internet connection to load the map script the first time. Havenly ran fine this way.
+- **If OpenFreeMap is down:** the background goes blank, but the tags, chips and sheet still work. The fix is the one address in `map-html.ts`.
 
 ## Not doing
-- A real map on the website. It keeps the phone-only message; MapLibre has a web version, but that's its own feature.
-- Offline maps, 3D buildings, or turn-by-turn directions.
-- Running our own map-data server or paying a provider. That's for later, if OpenFreeMap becomes a problem.
-- App Store / Play Store release builds. The test builds here are only for you.
+- A real map on the website. It becomes easy after this, since it's the same web page, but it's its own small feature.
+- Mapbox (account, token, billing). It's the fallback if OpenFreeMap disappoints.
+- A development build or the $99 Apple account. Not needed this way.
+- Offline maps, 3D buildings, directions.
 
 ## Questions
-1. **How do you want to test on iPhone?** Installing our own test app on a real iPhone needs an Apple Developer account, which costs **$99 a year**. You'll need one anyway to put PaGaraji in the App Store. Free alternatives:
-   - **(a)** Use the iPhone simulator on this Mac. It needs Xcode, a free download of about 15 GB.
-   - **(b)** Test on an Android phone only for now.
-
-   My recommendation: if the App Store is planned, get the Apple account now. If not, (a).
-2. **Do you have an Expo account?** The free plan covers our builds. You sign in yourself when the build asks; I'll show you exactly where.
+None. The earlier questions (Apple account, Expo account) no longer apply, because this way runs in Expo Go.
