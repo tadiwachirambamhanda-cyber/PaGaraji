@@ -342,7 +342,7 @@ export default function RequestDetailScreen() {
                 <EmptyState
                   icon={<ChatIcon size={44} color={Colors.ink} />}
                   title="No offers yet"
-                  text="Sellers who can help will offer a price here. You’ll get a note when one does."
+                  text="Sellers who can help will offer a price here."
                 />
               ) : (
                 offers.map((offer) => (
