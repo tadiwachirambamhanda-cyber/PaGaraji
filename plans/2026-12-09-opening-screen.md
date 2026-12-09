@@ -106,6 +106,26 @@ The new splash and app icon only show in a real installed build. Expo Go uses it
 - The pictures are drawn with `@resvg/resvg-js`, added as a dev-only package. The Mac has no image tool, and this keeps `scripts/make-brand-images.mts` repeatable from the font in `node_modules`.
 - Steps 1 and 5 were built together in one commit, because one script makes every picture.
 - The wrench in the pictures is filled, not just an outline: at icon size an outline was too thin to read.
+- The iPhone icon is written as a PNG with no transparency channel at all. The renderer always adds one, even when every pixel is solid, and the App Store can reject that.
+- The welcome screen uses today's orange button (`secondary`) for "Find a part". The plan said orange; there was no new button style to make.
+- The prices and headline use Archivo ExtraBold, not Archivo Black: the theme keeps Archivo Black for the wordmark alone.
+- `chip-select.tsx` gained a taller invisible tap area (35 → 45 points). The chips looked fine, but they were below the 44-point minimum. Every screen with city chips benefits; nothing looks different.
+
+## Verification (2026-12-09)
+
+| Check | Result |
+|---|---|
+| Project checks | Typecheck and lint pass; `expo-doctor` 20/20; `expo export --platform all` builds |
+| Splash picture | Orange "Pa" and wrench, white "Garaji", see-through; checked on a charcoal background |
+| Splash settings | `expo config`: splash `#211D18`, `splash-icon-v3.png` |
+| Icons | `icon-v3.png` solid charcoal, PNG colour type 2 (no alpha); Android foreground inside the safe middle; monochrome white; favicon made; no `#0E7C7B` left in `app.json` |
+| Welcome look | Web preview 390×844 matches mockup B with C's tags |
+| Small phone | 360×640: scrolls to both buttons; buttons 50+ tall, chip tap areas 45 |
+| Dark mode | Dark setting: welcome looks the same; Home in dark and light unchanged |
+| Buttons | "I want to sell parts" → `/post`; "Find a part" → Home; after a reload the welcome screen doesn't return (`onboarded: true`) |
+| City | Tapping Bulawayo saved `city: Bulawayo` to the profile |
+| Screen reader | Headline is a header; tags read "Example: brake pads listed at 35 dollars, your offer 30 dollars"; chips and buttons named |
+| Phone | Owner to check in Expo Go: `exp://…/--/welcome` |
 
 ## Ideas for later
 
