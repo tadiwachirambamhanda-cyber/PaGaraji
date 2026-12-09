@@ -4,20 +4,20 @@
     "slug": "pagaraji",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon-v2.png",
+    "icon": "./assets/images/icon-v3.png",
     "scheme": "pagaraji",
     "userInterfaceStyle": "light",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0E7C7B",
-        "foregroundImage": "./assets/images/android-icon-foreground-v2.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome-v2.png"
+        "backgroundColor": "#211D18",
+        "foregroundImage": "./assets/images/android-icon-foreground-v3.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome-v3.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/favicon-v2.png"
+      "favicon": "./assets/images/favicon-v3.png"
     },
     "plugins": [
       "expo-router",
@@ -31,8 +31,8 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0E7C7B",
-          "image": "./assets/images/splash-icon-v2.png",
+          "backgroundColor": "#211D18",
+          "image": "./assets/images/splash-icon-v3.png",
           "imageWidth": 280
         }
       ],

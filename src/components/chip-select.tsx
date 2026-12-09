@@ -25,6 +25,8 @@ export function ChipSelect({ options, value, onChange }: ChipSelectProps) {
             accessibilityRole="button"
             key={option.id}
             accessibilityState={{ selected: active }}
+            // The chip is 35 tall; this makes the tap area 45 without changing how it looks.
+            hitSlop={{ top: 5, bottom: 5 }}
             style={[styles.chip, active ? styles.chipActive : styles.chipInactive]}
             onPress={() => {
               selectionChange();
