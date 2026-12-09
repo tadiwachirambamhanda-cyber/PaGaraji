@@ -4,7 +4,7 @@ Date: 2026-12-09 · Branch: `feature/opening-screen`
 
 ## Goal
 
-The first time someone opens PaGaraji they get a bold, premium first impression in the new "Name your price" look:
+The new app icon is charcoal and orange. The first time someone opens PaGaraji they get a bold, premium first impression in the new "Name your price" look:
 - a charcoal splash with the orange-and-white logo;
 - then a charcoal welcome screen with two price tags that show the "name your price" idea at a glance.
 
@@ -19,7 +19,7 @@ Mockups: https://claude.ai/artifact/DfV6avZKRJmdML2eZMu6Xt (welcome: artboard "B
 ## Steps
 
 1. **Charcoal splash.**
-   - Make a new splash picture, `assets/images/splash-icon-v3.png`: the wordmark with an orange "Pa", the orange wrench and a white "Garaji", on a see-through background. It's drawn from an SVG by a small script, `scripts/make-splash.mts`, so it can be made again.
+   - Make a new splash picture, `assets/images/splash-icon-v3.png`: the wordmark with an orange "Pa", the orange wrench and a white "Garaji", on a see-through background. It's drawn from an SVG by a small script, `scripts/make-brand-images.mts`, so it can be made again.
    - In `app.json`, set the splash background to charcoal `#211D18` and point it at the new picture. The old teal (`#0E7C7B`) goes from the splash.
    - *See it:* open the PNG, and run `npx expo config --type public`; it shows the new splash settings.
 2. **Let one screen always use the dark colours.**
@@ -44,7 +44,15 @@ Mockups: https://claude.ai/artifact/DfV6avZKRJmdML2eZMu6Xt (welcome: artboard "B
    - **Status bar:** white icons on this screen.
    - **Small phones:** it still scrolls, so nothing is cut off.
    - *See it:* the web preview at 390×844 and at 360×640.
-5. **Check every way in and out.**
+5. **New app icon** (option chosen from the "App icon options" artboard; my pick is **1 · Charcoal**: orange "Pa" and wrench on charcoal).
+   - Draw it once as an SVG in the same script (renamed `scripts/make-brand-images.mts`). The script makes every picture:
+     - `icon-v3.png`: 1024×1024, solid charcoal, no see-through areas, as iPhone requires.
+     - `android-icon-foreground-v3.png`: the logo inside Android's safe middle area, on a see-through background.
+     - `android-icon-monochrome-v3.png`: a one-colour version for Android's themed icons.
+     - `favicon-v3.png`: the website's tab icon.
+   - In `app.json`, point `icon`, the Android adaptive icon and the web favicon at the new files. Android's icon background becomes `#211D18`, the last of the old teal.
+   - *See it:* open each PNG, and check `npx expo config --type public`. On the website, the browser tab shows the new icon.
+6. **Check every way in and out.**
    - "Find a part" still goes to Home, and "I want to sell parts" still goes to the Sell view.
    - Choosing a city still saves it.
    - The screen still shows only once.
@@ -52,8 +60,8 @@ Mockups: https://claude.ai/artifact/DfV6avZKRJmdML2eZMu6Xt (welcome: artboard "B
 
 ## Files
 
-- `assets/images/splash-icon-v3.png` (new) and `scripts/make-splash.mts` (new)
-- `app.json` (splash colour and picture)
+- `assets/images/splash-icon-v3.png`, `icon-v3.png`, `android-icon-foreground-v3.png`, `android-icon-monochrome-v3.png`, `favicon-v3.png` (new) and `scripts/make-brand-images.mts` (new)
+- `app.json` (splash, icon, Android icon background, favicon)
 - `src/theme.ts` (`ForceDarkColors`)
 - `src/components/price-tag-hero.tsx` (new)
 - `src/app/welcome.tsx` (rebuilt)
@@ -71,30 +79,28 @@ Mockups: https://claude.ai/artifact/DfV6avZKRJmdML2eZMu6Xt (welcome: artboard "B
 | Dark mode | Turn dark mode on, then open the welcome screen | Looks the same (it's always charcoal) |
 | Buttons | Click "Find a part" / "I want to sell parts" | Home / Sell view, and the welcome screen doesn't come back |
 | City | Tap "Bulawayo", finish, open Profile | City is Bulawayo |
+| Icons | Open each new PNG; `npx expo config --type public` | Charcoal icon, no teal left anywhere in `app.json`; iPhone icon has no see-through areas |
 | Screen reader | Read the labels in the page tree | Buttons and chips named; the tags read as one sentence |
 | Phone (you) | Expo Go, open `exp://…/--/welcome` | Welcome looks like the mockup on your phone |
 
-The new splash only shows in a real installed build. Expo Go uses its own loading screen, so on your phone you'll see the new welcome screen but not the new splash yet. I'll check the splash from the picture and the settings.
+The new splash and app icon only show in a real installed build. Expo Go uses its own icon and loading screen, so on your phone you'll see the new welcome screen but not those yet. I'll check them from the pictures and the settings. The website's tab icon does change.
 
 ## What could break
 
 - **Riskiest step:** the dark-colours wrapper in `src/theme.ts`. A mistake there could change colours on every screen. The check: only the welcome screen is wrapped, and Home and Settings must look exactly as they do today in both modes.
 - **Splash:** the new splash picture must have a see-through background. Otherwise a box shows around the logo.
+- **Icon:** the icon must have no see-through areas, or the App Store rejects it. On Android, a logo outside the safe middle area gets cut off by round icon masks.
 
 ## Not doing
 
-- **App icon:** the icon itself (yellow "Pa" on teal) and Android's teal icon background stay as they are. Changing the icon is a separate decision (see Questions).
 - **New steps:** no sign-in, no "pick your car", no extra slides.
 - **Animations:** none. The tags don't drop in or move.
 - **Copy:** no wording changes outside the welcome screen.
 
 ## Questions
 
-1. **App icon.** The icon on your home screen is still the old teal one. My recommendation is to leave it for a separate change, because it's a bigger brand decision: a new icon is what people see on every phone. Do you want it in this plan instead?
-
-Everything else follows the mockup you picked.
+1. **App icon:** answered. The icon changes too (2026-12-09). Which of the three options is still open; I'll use 1 · Charcoal unless the owner picks another.
 
 ## Ideas for later
 
 - A short, gentle entrance for the price tags, skipped when the phone asks for reduced motion.
-- A new app icon in the charcoal and orange look.
