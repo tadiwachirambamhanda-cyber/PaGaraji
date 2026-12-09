@@ -3,8 +3,11 @@
  * ZIMBABWE_CITIES list. Listings and requests only ever store a city name, not
  * precise coordinates, so the map places a pin at its city's point — jittered a
  * little (`jitteredCityCoordinate`) so several listings in the same city don't
- * stack into one dot. City-level accuracy, not street-level.
+ * stack into one dot. A suburb named in the location (`suburb-coordinates.ts`)
+ * is used before the city. Area-level accuracy, not street-level.
  */
+import { matchSuburb } from '@/data/suburb-coordinates';
+
 export const CITY_COORDINATES: Record<string, { latitude: number; longitude: number }> = {
   Harare: { latitude: -17.8292, longitude: 31.0522 },
   Bulawayo: { latitude: -20.15, longitude: 28.5833 },
@@ -16,26 +19,27 @@ export const CITY_COORDINATES: Record<string, { latitude: number; longitude: num
 
 const DEFAULT_CITY = 'Harare';
 
-/** The best-guess city name out of a free-text location string like "Avondale, Harare". */
-function matchCity(location: string): string {
+/** The city named in a free-text location string like "Avondale, Harare", if any. */
+function namedCity(location: string): string | undefined {
   const lower = location.toLowerCase();
-  const found = Object.keys(CITY_COORDINATES).find((city) => lower.includes(city.toLowerCase()));
-  return found ?? DEFAULT_CITY;
+  return Object.keys(CITY_COORDINATES).find((city) => lower.includes(city.toLowerCase()));
 }
 
 /**
- * A stable, deterministic offset from a city's center so the same listing always
- * lands in the same spot (no jitter-on-every-render), but different listings in
- * the same city don't overlap. `seed` is usually the listing/request id.
+ * A stable, deterministic offset from the named suburb's centre (or, failing that,
+ * the city's) so the same listing always lands in the same spot (no jitter on every
+ * render), but different listings in the same area don't overlap. `seed` is usually
+ * the listing/request id.
  */
 export function jitteredCityCoordinate(location: string, seed: string): { latitude: number; longitude: number } {
-  const city = matchCity(location);
-  const base = CITY_COORDINATES[city];
+  const city = namedCity(location);
+  const suburb = matchSuburb(location, city);
+  const base = suburb?.point ?? CITY_COORDINATES[city ?? DEFAULT_CITY];
   let hash = 0;
   for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  // Roughly a 0-1.2km spread, plenty to separate pins without leaving the city.
+  // Up to about 1.2 km around a city centre, or about 400 m inside a suburb.
   const angle = (hash % 360) * (Math.PI / 180);
-  const radius = ((hash >> 8) % 100) / 100000; // ~0-0.011 degrees
+  const radius = (((hash >> 8) % 100) / 100000) * (suburb ? 0.35 : 1);
   return {
     latitude: base.latitude + Math.cos(angle) * radius,
     longitude: base.longitude + Math.sin(angle) * radius,
