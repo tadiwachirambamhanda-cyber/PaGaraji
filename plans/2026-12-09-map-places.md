@@ -122,3 +122,28 @@ The test pages were temporary files in `public/`, deleted before this commit.
 ## Codex review
 
 **Round 1 (2026-12-09):** `VERDICT: PASS`, no findings. The brief asked it to look at the style expressions (place groups, filter, sort order, layer order against garages and fuel), the badge drawing at both sizes, the palettes, and anything that could break the existing map.
+
+## Follow-up: denser places (2026-12-09, branch `fix/denser-map-places`)
+
+The owner found the places sparse on the phone. There were three causes:
+- **Types left out:** about a third of the places in view had types we didn't draw (offices, council buildings, post offices, libraries, ATMs, cinemas, museums, sports grounds).
+- **Spacing:** each badge kept a gap around itself, so neighbours on a busy street hid each other.
+- **Late start:** nothing showed before zoom 15.
+
+The fix:
+- **Two new groups:** office (briefcase: offices, town hall, post office) and sights (star: attractions, museums, cinemas, galleries, monuments, theatres).
+- **Wider groups:** school adds libraries and nurseries; bank adds ATMs; shop adds hairdressers, laundries and car parts; park adds gardens, sports grounds, pools and golf.
+- **No gap** around each badge (`icon-padding: 0`).
+- **Earlier start:** badges from zoom 14, at 75% size.
+
+Measured on the central Harare test page:
+
+| Zoom | Badges before | Badges after |
+|---|---|---|
+| 14 | 0 | 126 |
+| 15 | 73 | 109 |
+| 16 | 34 | 58 |
+
+Garages and fuel still show in colour at every step. The city view (zoom 11) still has none.
+
+**Codex review of the follow-up (2026-12-09):** `VERDICT: PASS`, no findings.

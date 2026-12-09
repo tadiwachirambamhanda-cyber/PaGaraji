@@ -235,19 +235,21 @@ export function buildMapHtml({ center, delta, dark, interactive }: PageOptions):
         l.paint['text-color'] = strong ? c.labelStrong : c.label; l.paint['text-halo-color'] = c.labelHalo; l.paint['text-halo-width'] = 1.4;
       }
     });
-    // Everyday places as quiet grey badges, only from street zoom. Added before the garage/fuel
+    // Everyday places as quiet grey badges, from neighbourhood zoom (14). Added before the garage/fuel
     // layer so that layer is placed first and wins any collision; better-known places (lower
     // rank) are placed before lesser ones, and the rest hide when crowded.
     var groupOf = ['match', ['get', 'class']];
     Object.keys(PLACE_GROUPS).forEach(function (group) { groupOf.push(PLACE_GROUPS[group], 'pg-' + group); });
     groupOf.push('');
     style.layers.push({
-      id: 'pg-poi', type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 15,
+      id: 'pg-poi', type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 14,
       filter: ['!=', groupOf, ''],
       layout: {
         'icon-image': groupOf,
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 15, 0.85, 17, 1],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 14, 0.75, 17, 1],
         'icon-allow-overlap': false,
+        // No extra gap around each badge, so neighbours on a busy street both fit.
+        'icon-padding': 0,
         'symbol-sort-key': ['coalesce', ['get', 'rank'], 99],
         'text-field': ['step', ['zoom'], '', 16, ['coalesce', ['get', 'name:latin'], ['get', 'name']]],
         'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true,
@@ -273,16 +275,18 @@ export function buildMapHtml({ center, delta, dark, interactive }: PageOptions):
 
   // Which OpenFreeMap place types ("class") belong to each grey badge. Anything else isn't drawn.
   var PLACE_GROUPS = {
-    school: ['school', 'college'],
+    school: ['school', 'college', 'library', 'kindergarten'],
     health: ['hospital', 'pharmacy', 'dentist', 'doctors'],
     food: ['restaurant', 'fast_food', 'cafe', 'bar', 'beer', 'ice_cream'],
-    shop: ['shop', 'grocery', 'clothing_store', 'hardware', 'furniture', 'mobile_phone', 'electronics', 'bakery', 'butcher', 'shoe', 'jewelry', 'books', 'gift', 'florist', 'optician', 'alcohol_shop'],
-    bank: ['bank'],
+    shop: ['shop', 'grocery', 'clothing_store', 'hardware', 'furniture', 'mobile_phone', 'electronics', 'bakery', 'butcher', 'shoe', 'jewelry', 'books', 'gift', 'florist', 'optician', 'alcohol_shop', 'hairdresser', 'laundry', 'car_parts'],
+    bank: ['bank', 'atm'],
+    office: ['office', 'town_hall', 'post'],
+    sights: ['attraction', 'museum', 'cinema', 'art_gallery', 'monument', 'theatre', 'castle', 'zoo'],
     police: ['police'],
     worship: ['place_of_worship'],
     lodging: ['lodging'],
     bus: ['bus'],
-    park: ['park', 'playground', 'stadium'],
+    park: ['park', 'playground', 'stadium', 'garden', 'sports_centre', 'pitch', 'swimming_pool', 'golf'],
   };
 
   // Round badge icons drawn in our colours: bright for garages and fuel, small and grey for everyday places.
@@ -299,6 +303,8 @@ export function buildMapHtml({ center, delta, dark, interactive }: PageOptions):
     'pg-lodging': { color: 'iconPlace', small: true, path: 'M3 19V6M3 15h18v4M21 15v-2.5A2.5 2.5 0 0 0 18.5 10H11v5M6.5 12.5h1' },
     'pg-bus': { color: 'iconPlace', small: true, path: 'M6.5 4h11A2.5 2.5 0 0 1 20 6.5V17H4V6.5A2.5 2.5 0 0 1 6.5 4zM4 11.5h16M7.5 17v2.5M16.5 17v2.5' },
     'pg-park': { color: 'iconPlace', small: true, path: 'M12 21v-6.5M12 3l6.5 9.5h-13z' },
+    'pg-office': { color: 'iconPlace', small: true, path: 'M4 8h16v11H4zM9 8V5.5h6V8M4 13h16' },
+    'pg-sights': { color: 'iconPlace', small: true, path: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z' },
   };
   function addIcon(name) {
     var c = CONFIG.palette, ratio = 2;
