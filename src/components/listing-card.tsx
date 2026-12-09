@@ -109,9 +109,7 @@ export function ListingCard({ listing, variant = 'compact', half }: ListingCardP
         </Text>
       ) : (
         <View style={styles.compactMetaRow}>
-          <View style={styles.pricePill}>
-            <Text style={styles.pricePillText}>${price}</Text>
-          </View>
+          <PriceTag price={price} />
           <Text style={[styles.compactMetaRight, isImported && styles.metaImport]} numberOfLines={1}>
             {isImported ? `${origin} import` : distanceLabel}
           </Text>
@@ -213,19 +211,6 @@ function createStyles(Colors: ColorPalette) {
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 2,
-  },
-  pricePill: {
-    backgroundColor: Colors.header,
-    borderWidth: 1.5,
-    borderColor: Colors.ink,
-    borderRadius: Radii.sm,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-  },
-  pricePillText: {
-    fontFamily: Fonts.headingBold,
-    fontSize: Type.caption,
-    color: Colors.accent,
   },
   compactMetaRight: {
     fontFamily: Fonts.bodyBold,
