@@ -30,8 +30,10 @@ const CARD_HEIGHT = 76;
 // Tags stay dark with white text in both themes: they sit on the map, not on the app's background.
 const TAG_INK = '#211D18';
 const TAG_TEXT = '#FFFFFF';
-// Half a tag's height: Apple Maps centres a marker on its point, so this lifts the tag's tip onto it.
-const TAG_LIFT = -17;
+// Every tag sits in an invisible 44 x 44 (or wider) tap area, with the tag at its bottom.
+const TAG_HIT = 44;
+// Half the tap area's height: Apple Maps centres a marker on its point, so this lifts the tag's tip onto it.
+const TAG_LIFT = -TAG_HIT / 2;
 
 type HomeMapProps = {
   listings: Listing[];
@@ -296,9 +298,11 @@ function createStyles(Colors: ColorPalette) {
       backgroundColor: Colors.cardImage,
     },
     tagWrap: {
+      minWidth: TAG_HIT,
+      minHeight: TAG_HIT,
       alignItems: 'center',
+      justifyContent: 'flex-end',
       paddingHorizontal: 4,
-      paddingTop: 4,
     },
     tag: {
       minHeight: 28,
