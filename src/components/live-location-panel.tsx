@@ -2,16 +2,14 @@ import { useState, useMemo } from 'react';
 import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
 import { LocationIcon } from '@/components/icons';
+import { WebMap } from '@/components/web-map';
+import type { MapMarker } from '@/lib/map-html';
 import { showAlert } from '@/lib/alert';
 import { distanceKm, estimateDriveMinutes, formatDistance } from '@/lib/geo';
 import { tapLight } from '@/lib/haptics';
-import { useQuietMapProps } from '@/lib/map-style';
 import { startSharing, stopSharing, useThreadLocationShares } from '@/lib/location-share';
 import { Fonts, Radii, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
-// react-native-maps has no web renderer — only require it off web.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const Maps = Platform.OS === 'web' ? null : (require('react-native-maps') as typeof import('react-native-maps'));
 
 function timeAgoShort(ms: number): string {
   const minutes = Math.max(0, Math.round((Date.now() - ms) / 60000));
@@ -117,39 +115,27 @@ function LiveMap({
   otherName: string;
 }) {
   const Colors = useColors();
-  const quietMap = useQuietMapProps();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
-  if (Platform.OS === 'web' || !Maps) {
+  if (Platform.OS === 'web') {
     return (
       <View style={[styles.mapBox, styles.webFallback]}>
         <Text style={styles.webFallbackText}>Open PaGaraji on your phone to see the live map.</Text>
       </View>
     );
   }
-  const MapView = Maps.default;
-  const { Marker } = Maps;
   const center = mine ?? theirs;
   if (!center) return null;
+  const markers: MapMarker[] = [];
+  if (mine) {
+    markers.push({ key: 'mine', kind: 'dot', tone: 'ink', latitude: mine.latitude, longitude: mine.longitude, label: 'You', a11y: `You, ${timeAgoShort(mine.updatedAt)}`, tappable: false });
+  }
+  if (theirs) {
+    markers.push({ key: 'theirs', kind: 'dot', tone: 'accent', latitude: theirs.latitude, longitude: theirs.longitude, label: otherName, a11y: `${otherName}, ${timeAgoShort(theirs.updatedAt)}`, tappable: false });
+  }
 
   return (
     <View style={styles.mapBox}>
-      <MapView
-        style={StyleSheet.absoluteFill}
-        {...quietMap}
-        initialRegion={{ ...center, latitudeDelta: 0.05, longitudeDelta: 0.05 }}
-        showsCompass={false}
-        toolbarEnabled={false}>
-        {mine && (
-          <Marker coordinate={mine} title="You" description={timeAgoShort(mine.updatedAt)}>
-            <View style={[styles.pin, styles.pinMine]} />
-          </Marker>
-        )}
-        {theirs && (
-          <Marker coordinate={theirs} title={otherName} description={timeAgoShort(theirs.updatedAt)}>
-            <View style={[styles.pin, styles.pinTheirs]} />
-          </Marker>
-        )}
-      </MapView>
+      <WebMap style={StyleSheet.absoluteFill} initialCenter={center} initialDelta={0.05} markers={markers} />
     </View>
   );
 }
@@ -223,20 +209,6 @@ function createStyles(Colors: ColorPalette) {
     fontSize: Type.small,
     color: Colors.muted,
     textAlign: 'center',
-  },
-  pin: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 2.5,
-  },
-  pinMine: {
-    backgroundColor: Colors.header,
-    borderColor: '#FFFFFF',
-  },
-  pinTheirs: {
-    backgroundColor: Colors.accent,
-    borderColor: Colors.ink,
   },
 });
 }
