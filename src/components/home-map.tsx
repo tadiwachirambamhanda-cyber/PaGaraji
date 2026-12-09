@@ -1,23 +1,19 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { useMemo, useRef, useState, type ComponentType } from 'react';
 import { Keyboard, Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { ChevronRightIcon, LocationIcon, WrenchIcon } from '@/components/icons';
+import { WebMap, type WebMapHandle } from '@/components/web-map';
 import { coordinateFor } from '@/data/city-coordinates';
 import type { Listing } from '@/data/listings';
 import { matchSuburb } from '@/data/suburb-coordinates';
 import { selectionChange, tapLight } from '@/lib/haptics';
 import { useDeviceLocation } from '@/lib/location';
-import { clusterPoints, type MapPoint } from '@/lib/map-clusters';
-import { useQuietMapProps } from '@/lib/map-style';
+import { clusterPoints, type MapCluster, type MapPoint } from '@/lib/map-clusters';
+import type { MapMarker } from '@/lib/map-html';
 import { useReducedMotion } from '@/lib/reduced-motion';
 import type { PartRequest } from '@/store/my-requests';
 import { Fonts, Shadows, Spacing, Type, useColors, type ColorPalette } from '@/theme';
-
-// react-native-maps has no web renderer — only require it off web, so the web
-// bundle never tries to load the native module at all.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const Maps = Platform.OS === 'web' ? null : (require('react-native-maps') as typeof import('react-native-maps'));
 
 const FILTERS = ['All', 'For sale', 'Wanted'] as const;
 type MapFilter = (typeof FILTERS)[number];
@@ -27,13 +23,6 @@ type Pin = { kind: 'listing'; listing: Listing } | { kind: 'request'; request: P
 const START_DELTA = 0.35;
 const CHIPS_HEIGHT = 44;
 const CARD_HEIGHT = 76;
-// Tags stay dark with white text in both themes: they sit on the map, not on the app's background.
-const TAG_INK = '#211D18';
-const TAG_TEXT = '#FFFFFF';
-// Every tag sits in an invisible 44 x 44 (or wider) tap area, with the tag at its bottom.
-const TAG_HIT = 44;
-// Half the tap area's height: Apple Maps centres a marker on its point, so this lifts the tag's tip onto it.
-const TAG_LIFT = -TAG_HIT / 2;
 
 type HomeMapProps = {
   listings: Listing[];
@@ -44,21 +33,44 @@ type HomeMapProps = {
   bottomInset: number;
 };
 
+function tagMarker(point: MapPoint<Pin>, selected: boolean): MapMarker {
+  const pin = point.item;
+  if (pin.kind === 'request') {
+    const label = pin.request.budget !== undefined ? `Wants $${pin.request.budget}` : 'Wanted';
+    return { key: point.key, kind: 'tag', latitude: point.latitude, longitude: point.longitude, label, tone: 'accent', selected, a11y: `Buyer wants ${pin.request.partName}, ${label}` };
+  }
+  const label = `$${pin.listing.price}`;
+  return { key: point.key, kind: 'tag', latitude: point.latitude, longitude: point.longitude, label, tone: 'ink', selected, a11y: `${pin.listing.title}, ${label}` };
+}
+
+function clusterMarker(cluster: MapCluster<Pin>): MapMarker {
+  const allWanted = cluster.points.every((point) => point.item.kind === 'request');
+  const allParts = cluster.points.every((point) => point.item.kind === 'listing');
+  const n = cluster.points.length;
+  return {
+    key: `cluster:${cluster.key}`,
+    kind: 'cluster',
+    latitude: cluster.latitude,
+    longitude: cluster.longitude,
+    label: String(n),
+    sub: allParts ? 'PARTS' : allWanted ? 'WANTED' : 'HERE',
+    tone: allWanted ? 'accent' : 'ink',
+    a11y: `${n} ${allWanted ? 'buyers' : allParts ? 'parts' : 'parts and buyers'} here. Zoom in`,
+  };
+}
+
 /** Nearby-sellers-and-requests map that fills Home, behind the request sheet. A static, honestly-labeled placeholder on web. */
 export function HomeMap({ listings, requests = [], topInset, bottomInset }: HomeMapProps) {
   const Colors = useColors();
   const reduceMotion = useReducedMotion();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   const router = useRouter();
-  const quietMap = useQuietMapProps();
-  const { coordinate } = useDeviceLocation();
-  const mapRef = useRef<import('react-native-maps').default>(null);
+  const { coordinate, granted } = useDeviceLocation();
+  const mapRef = useRef<WebMapHandle>(null);
   const [filter, setFilter] = useState<MapFilter>('All');
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [region, setRegion] = useState({ latitudeDelta: START_DELTA, longitudeDelta: START_DELTA });
   const [size, setSize] = useState({ width: 0, height: 0 });
-  // Android draws custom markers as pictures: let a new set draw, then stop redrawing so panning stays smooth.
-  const [settledKey, setSettledKey] = useState('');
 
   const listingPoints = useMemo(
     () =>
@@ -91,16 +103,16 @@ export function HomeMap({ listings, requests = [], topInset, bottomInset }: Home
     () => clusterPoints(shown.filter((point) => point.key !== selectedKey), region, size),
     [shown, selectedKey, region, size],
   );
-  const markersKey = `${clusters.map((c) => `${c.key}:${c.points.length}`).join('|')}#${selectedKey}`;
+  const markers = useMemo(() => {
+    const list: MapMarker[] = clusters.map((cluster) =>
+      cluster.points.length === 1 ? tagMarker(cluster.points[0], false) : clusterMarker(cluster),
+    );
+    if (selected) list.push(tagMarker(selected, true));
+    if (granted) list.push({ key: 'you', kind: 'dot', tone: 'blue', ...coordinate, a11y: 'You are here', tappable: false });
+    return list;
+  }, [clusters, selected, granted, coordinate]);
 
-  const tracking = settledKey !== markersKey;
-  useEffect(() => {
-    if (Platform.OS !== 'android') return;
-    const timer = setTimeout(() => setSettledKey(markersKey), 600);
-    return () => clearTimeout(timer);
-  }, [markersKey]);
-
-  if (Platform.OS === 'web' || !Maps) {
+  if (Platform.OS === 'web') {
     return (
       <View style={[styles.wrap, { paddingTop: topInset, paddingBottom: bottomInset }]}>
         <View style={styles.webFallback}>
@@ -111,8 +123,6 @@ export function HomeMap({ listings, requests = [], topInset, bottomInset }: Home
     );
   }
 
-  const MapView = Maps.default;
-  const { Marker, PROVIDER_DEFAULT } = Maps;
   const chipsTop = topInset + Spacing.sm;
   const mapTop = chipsTop + CHIPS_HEIGHT;
   const cardBottom = bottomInset + Spacing.md;
@@ -121,34 +131,16 @@ export function HomeMap({ listings, requests = [], topInset, bottomInset }: Home
   const open = (pin: Pin) =>
     router.push(pin.kind === 'listing' ? `/listing/${pin.listing.id}` : `/request/${pin.request.id}`);
 
-  const renderTag = (point: MapPoint<Pin>, isSelected: boolean) => {
-    const pin = point.item;
-    const wanted = pin.kind === 'request';
-    const label = wanted ? (pin.request.budget !== undefined ? `Wants $${pin.request.budget}` : 'Wanted') : `$${pin.listing.price}`;
-    return (
-      <Marker
-        key={`${point.key}-${isSelected ? 'on' : 'off'}`}
-        coordinate={point}
-        anchor={{ x: 0.5, y: 1 }}
-        centerOffset={{ x: 0, y: TAG_LIFT }}
-        tracksViewChanges={tracking}
-        zIndex={isSelected ? 10 : wanted ? 2 : 1}
-        onPress={() => {
-          tapLight();
-          setSelectedKey(point.key);
-        }}>
-        <View
-          style={styles.tagWrap}
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel={wanted ? `Buyer wants ${pin.request.partName}, ${label}` : `${pin.listing.title}, ${label}`}>
-          <View style={[styles.tag, wanted && styles.tagWanted, isSelected && styles.tagSelected]}>
-            <Text style={[styles.tagText, wanted && styles.tagTextWanted]}>{label}</Text>
-          </View>
-          <View style={[styles.tagPoint, wanted && styles.tagWanted]} />
-        </View>
-      </Marker>
-    );
+  const onMarkerPress = (key: string) => {
+    tapLight();
+    if (key.startsWith('cluster:')) {
+      const cluster = clusters.find((c) => `cluster:${c.key}` === key);
+      if (cluster) {
+        mapRef.current?.fit(cluster.points, { top: mapTop + 60, right: 60, bottom: bottomInset + 60, left: 60 }, !reduceMotion);
+      }
+      return;
+    }
+    setSelectedKey(key);
   };
 
   return (
@@ -158,55 +150,21 @@ export function HomeMap({ listings, requests = [], topInset, bottomInset }: Home
         const { width, height } = event.nativeEvent.layout;
         setSize({ width, height });
       }}>
-      <MapView
+      <WebMap
         ref={mapRef}
         style={StyleSheet.absoluteFill}
-        provider={PROVIDER_DEFAULT}
-        {...quietMap}
+        initialCenter={coordinate}
+        initialDelta={START_DELTA}
+        markers={markers}
         // Centres the map on the part you can see, between the chips and the sheet.
-        mapPadding={{ top: mapTop, right: 0, bottom: bottomInset, left: 0 }}
-        onPress={(event) => {
-          if (event.nativeEvent.action === 'marker-press') return;
+        padding={{ top: mapTop, right: 0, bottom: bottomInset, left: 0 }}
+        onMarkerPress={onMarkerPress}
+        onMapPress={() => {
           Keyboard.dismiss();
           setSelectedKey(null);
         }}
-        onRegionChangeComplete={(next) => setRegion({ latitudeDelta: next.latitudeDelta, longitudeDelta: next.longitudeDelta })}
-        initialRegion={{ ...coordinate, latitudeDelta: START_DELTA, longitudeDelta: START_DELTA }}
-        showsUserLocation
-        showsMyLocationButton={false}
-        showsCompass={false}
-        toolbarEnabled={false}>
-        {clusters.map((cluster) => {
-          if (cluster.points.length === 1) return renderTag(cluster.points[0], false);
-          const allWanted = cluster.points.every((point) => point.item.kind === 'request');
-          const allParts = cluster.points.every((point) => point.item.kind === 'listing');
-          const noun = allParts ? 'PARTS' : allWanted ? 'WANTED' : 'HERE';
-          return (
-            <Marker
-              key={`cluster-${cluster.key}-${cluster.points.length}`}
-              coordinate={cluster}
-              tracksViewChanges={tracking}
-              zIndex={5}
-              onPress={() => {
-                tapLight();
-                mapRef.current?.fitToCoordinates(cluster.points, {
-                  edgePadding: { top: mapTop + 60, right: 60, bottom: bottomInset + 60, left: 60 },
-                  animated: !reduceMotion,
-                });
-              }}>
-              <View
-                style={[styles.cluster, allWanted && styles.tagWanted]}
-                accessible
-                accessibilityRole="button"
-                accessibilityLabel={`${cluster.points.length} ${allWanted ? 'buyers' : allParts ? 'parts' : 'parts and buyers'} here. Zoom in`}>
-                <Text style={[styles.clusterCount, allWanted && styles.tagTextWanted]}>{cluster.points.length}</Text>
-                <Text style={[styles.clusterNoun, allWanted && styles.tagTextWanted]}>{noun}</Text>
-              </View>
-            </Marker>
-          );
-        })}
-        {selected && renderTag(selected, true)}
-      </MapView>
+        onRegion={(next) => setRegion({ latitudeDelta: next.latitudeDelta, longitudeDelta: next.longitudeDelta })}
+      />
 
       <View style={[styles.chips, { top: chipsTop }]}>
         {FILTERS.map((f) => {
@@ -238,7 +196,7 @@ export function HomeMap({ listings, requests = [], topInset, bottomInset }: Home
         accessibilityLabel="Center on your location"
         onPress={() => {
           tapLight();
-          mapRef.current?.animateToRegion({ ...coordinate, latitudeDelta: START_DELTA, longitudeDelta: START_DELTA }, reduceMotion ? 0 : 300);
+          mapRef.current?.flyTo(coordinate, START_DELTA, !reduceMotion);
         }}>
         <LocationIcon size={18} color={Colors.ink} />
       </Pressable>
@@ -274,7 +232,7 @@ function PinCard({ pin, bottom, onPress }: { pin: Pin; bottom: number; onPress: 
       accessibilityLabel={`${title}, ${meta}, ${price}. Open`}
       style={({ pressed }) => [styles.card, { bottom }, pressed && styles.pressed]}
       onPress={onPress}>
-      <View style={[styles.cardIcon, wanted && styles.tagWanted]}>
+      <View style={[styles.cardIcon, wanted && styles.cardIconWanted]}>
         <Icon size={26} color={wanted ? Colors.accentInk : Colors.muted} />
       </View>
       <View style={styles.cardText}>
@@ -296,72 +254,6 @@ function createStyles(Colors: ColorPalette) {
     wrap: {
       ...StyleSheet.absoluteFill,
       backgroundColor: Colors.cardImage,
-    },
-    tagWrap: {
-      minWidth: TAG_HIT,
-      minHeight: TAG_HIT,
-      alignItems: 'center',
-      justifyContent: 'flex-end',
-      paddingHorizontal: 4,
-    },
-    tag: {
-      minHeight: 28,
-      justifyContent: 'center',
-      backgroundColor: TAG_INK,
-      borderWidth: 2,
-      borderColor: TAG_TEXT,
-      borderRadius: 14,
-      paddingHorizontal: 10,
-      ...Shadows.sm,
-    },
-    tagWanted: {
-      backgroundColor: Colors.accent,
-    },
-    tagSelected: {
-      borderColor: Colors.accent,
-      transform: [{ scale: 1.12 }],
-    },
-    tagText: {
-      fontFamily: Fonts.headingBold,
-      fontSize: Type.small,
-      color: TAG_TEXT,
-    },
-    tagTextWanted: {
-      color: Colors.accentInk,
-    },
-    tagPoint: {
-      width: 10,
-      height: 10,
-      marginTop: -6,
-      backgroundColor: TAG_INK,
-      borderRightWidth: 2,
-      borderBottomWidth: 2,
-      borderColor: TAG_TEXT,
-      transform: [{ rotate: '45deg' }],
-    },
-    cluster: {
-      width: 58,
-      height: 58,
-      margin: 6,
-      borderRadius: 29,
-      borderWidth: 3,
-      borderColor: TAG_TEXT,
-      backgroundColor: TAG_INK,
-      alignItems: 'center',
-      justifyContent: 'center',
-      ...Shadows.md,
-    },
-    clusterCount: {
-      fontFamily: Fonts.headingBold,
-      fontSize: 19,
-      lineHeight: 21,
-      color: TAG_TEXT,
-    },
-    clusterNoun: {
-      fontFamily: Fonts.bodyBold,
-      fontSize: 10,
-      letterSpacing: 0.5,
-      color: TAG_TEXT,
     },
     chips: {
       position: 'absolute',
@@ -416,6 +308,9 @@ function createStyles(Colors: ColorPalette) {
       backgroundColor: Colors.cardImage,
       alignItems: 'center',
       justifyContent: 'center',
+    },
+    cardIconWanted: {
+      backgroundColor: Colors.accent,
     },
     cardText: {
       flex: 1,
