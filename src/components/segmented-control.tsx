@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { selectionChange } from '@/lib/haptics';
-import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { Fonts, Shadows, Type, useColors, type ColorPalette } from '@/theme';
 
 type SegmentedControlProps<T extends string> = {
   options: readonly T[];
@@ -12,12 +12,12 @@ type SegmentedControlProps<T extends string> = {
   compact?: boolean;
 };
 
-/** Equal-width choices drawn like stamps: dashed outline, filled when chosen. */
+/** A soft pill switch: the chosen option sits on a raised card inside a grey track. */
 export function SegmentedControl<T extends string>({ options, value, onChange, compact }: SegmentedControlProps<T>) {
   const Colors = useColors();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
   return (
-    <View style={styles.row}>
+    <View style={[styles.track, compact && styles.trackCompact]}>
       {options.map((option) => {
         const active = option === value;
         return (
@@ -25,7 +25,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, c
             accessibilityRole="button"
             key={option}
             accessibilityState={{ selected: active }}
-            style={[styles.option, compact ? styles.optionCompact : styles.optionFill, active ? styles.optionActive : styles.optionInactive]}
+            style={[styles.option, compact ? styles.optionCompact : styles.optionFill, active && styles.optionActive]}
             onPress={() => {
               selectionChange();
               onChange(option);
@@ -40,41 +40,43 @@ export function SegmentedControl<T extends string>({ options, value, onChange, c
 
 function createStyles(Colors: ColorPalette) {
   return StyleSheet.create({
-    row: {
+    track: {
       flexDirection: 'row',
-      gap: Spacing.sm,
+      padding: 4,
+      gap: 4,
+      borderRadius: 16,
+      backgroundColor: Colors.cardImage,
+    },
+    trackCompact: {
+      alignSelf: 'flex-start',
     },
     option: {
+      minHeight: 40,
       alignItems: 'center',
-      borderRadius: 10,
-      borderWidth: 1.5,
+      justifyContent: 'center',
+      borderRadius: 12,
     },
     // Equal-width choices share the row. Don't combine `flex` with basis overrides:
     // on iOS `flex: 1` wins and squeezes the label to zero width.
     optionFill: {
       flex: 1,
-      paddingVertical: 11,
     },
     optionCompact: {
-      paddingVertical: 7,
       paddingHorizontal: 18,
     },
     optionActive: {
-      backgroundColor: Colors.header,
-      borderColor: Colors.ink,
-    },
-    optionInactive: {
-      borderColor: Colors.line,
+      backgroundColor: Colors.card,
+      ...Shadows.sm,
     },
     label: {
-      fontFamily: Fonts.headingSemiBold,
-      fontSize: Type.small,
+      fontFamily: Fonts.headingBold,
+      fontSize: Type.body,
     },
     labelActive: {
-      color: '#FFFFFF',
+      color: Colors.ink,
     },
     labelInactive: {
-      color: Colors.ink,
+      color: Colors.muted,
     },
   });
 }

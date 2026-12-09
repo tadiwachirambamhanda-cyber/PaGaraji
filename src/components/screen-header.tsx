@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArrowLeftIcon } from '@/components/icons';
-import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { Fonts, Shadows, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
 type ScreenHeaderProps = {
   title: string;
@@ -12,7 +12,7 @@ type ScreenHeaderProps = {
   right?: ReactNode;
 };
 
-/** Header for pushed screens: outlined back button, plain title, paper background. */
+/** Header for pushed screens: round back button (like Home's corner buttons), big bold title. */
 export function ScreenHeader({ title, subtitle, right }: ScreenHeaderProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -54,28 +54,28 @@ function createStyles(Colors: ColorPalette) {
       gap: Spacing.md,
     },
     back: {
-      width: 38,
-      height: 38,
-      borderRadius: 12,
-      borderWidth: 1.5,
-      borderColor: Colors.ink,
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: Colors.card,
       alignItems: 'center',
       justifyContent: 'center',
+      ...Shadows.sm,
     },
     pressed: {
       opacity: 0.6,
     },
     title: {
       flex: 1,
-      fontFamily: Fonts.headingBold,
-      fontSize: Type.heading,
-      lineHeight: 30,
+      fontFamily: Fonts.display,
+      fontSize: 26,
+      lineHeight: 32,
       color: Colors.ink,
     },
     subtitle: {
       fontFamily: Fonts.bodyRegular,
-      fontSize: Type.small,
-      lineHeight: 19,
+      fontSize: Type.body,
+      lineHeight: 21,
       color: Colors.muted,
     },
   });
