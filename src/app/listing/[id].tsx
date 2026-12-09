@@ -12,8 +12,6 @@ import { NO_DESCRIPTION } from '@/data/listings';
 import { PhotoViewer } from '@/components/photo-viewer';
 import { Pop } from '@/components/pop';
 import { PriceTag } from '@/components/price-tag';
-import { Stamp, stampLabel } from '@/components/stamp';
-import { Stitch } from '@/components/stitch';
 import { success, tapLight } from '@/lib/haptics';
 import { photoUri } from '@/lib/photos';
 import { getOrCreateConversation } from '@/store/conversations';
@@ -22,7 +20,7 @@ import { useAllListings, useMyListings } from '@/store/my-listings';
 import { toggleSaved, useIsSaved } from '@/store/saved-listings';
 import { useSession } from '@/store/auth';
 import { showAlert } from '@/lib/alert';
-import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { Fonts, Shadows, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
 export default function ListingDetailScreen() {
   const Colors = useColors();
@@ -162,13 +160,6 @@ export default function ListingDetailScreen() {
           <View style={styles.priceTag}>
             <PriceTag price={price} size="xl" />
           </View>
-          <View style={styles.stamp}>
-            {listing.sold ? (
-              <Stamp label="SOLD" color={Colors.danger} />
-            ) : (
-              <Stamp label={stampLabel(listing)} imported={isImported} />
-            )}
-          </View>
           <Pressable
             accessibilityRole="button"
             style={({ pressed }) => [
@@ -201,71 +192,76 @@ export default function ListingDetailScreen() {
         </View>
 
         <View style={styles.content}>
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.fitment}>{fitment}</Text>
-          <Text style={[styles.leadText, isImported && styles.leadImport]}>
-            {condition} · {leadTime}
-          </Text>
-          {listing.sold ? (
-            <Text style={styles.soldNote}>Marked as sold. Buyers can’t see this listing.</Text>
-          ) : (
-            <Pressable
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.shareLink, pressed && styles.deletePressed]}
-              hitSlop={8}
-              onPress={shareOnWhatsApp}>
-              <Text style={styles.shareText}>Share on WhatsApp</Text>
-            </Pressable>
-          )}
+          <View style={styles.card}>
+            <Text style={styles.title} accessibilityRole="header">
+              {title}
+            </Text>
+            <Text style={styles.fitment}>{fitment}</Text>
+            <View style={styles.tags}>
+              {listing.sold && <Text style={[styles.tag, styles.tagSold]}>Sold</Text>}
+              {listing.verified && <Text style={[styles.tag, styles.tagStrong]}>✓ Verified</Text>}
+              <Text style={styles.tag}>{condition}</Text>
+              <Text style={styles.tag}>{isImported ? `${origin} import` : 'Local'}</Text>
+              {leadTime !== '' && <Text style={styles.tag}>{leadTime}</Text>}
+            </View>
+            {listing.sold ? (
+              <Text style={styles.soldNote}>Marked as sold. Buyers can’t see this listing.</Text>
+            ) : isOwn ? (
+              <Text style={styles.ownMeta}>{location}</Text>
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.shareLink, pressed && styles.deletePressed]}
+                onPress={shareOnWhatsApp}>
+                <ChatIcon size={18} color={Colors.accentText} />
+                <Text style={styles.shareText}>Share on WhatsApp</Text>
+              </Pressable>
+            )}
+          </View>
 
           {description.trim() !== '' && description !== NO_DESCRIPTION && (
-            <>
-              <View style={styles.divider}>
-                <Stitch />
-              </View>
-
+            <View style={styles.card}>
               <Text style={styles.sectionLabel}>About this part</Text>
               <Text style={styles.description}>{description}</Text>
-            </>
+            </View>
           )}
 
-          <View style={styles.divider}>
-            <Stitch />
-          </View>
-
-          <Text style={styles.sectionLabel}>Sold by</Text>
-          <View style={styles.sellerCard}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{sellerInitials}</Text>
-            </View>
-            <View style={styles.sellerInfo}>
-              <Text style={styles.sellerName}>{sellerName}</Text>
-              <View style={styles.sellerMeta}>
-                {listing.verified ? (
-                  <Text style={styles.verified}>✓ Verified supplier</Text>
-                ) : sellerRating !== undefined && !isOwn ? (
-                  <>
-                    <StarIcon size={13} />
-                    <Text style={styles.sellerRating}>
-                      {sellerRating.toFixed(1)}
-                      {sellerReviewCount !== undefined ? ` (${sellerReviewCount})` : ''}
+          {!isOwn && (
+            <View style={styles.card}>
+              <Text style={styles.sectionLabel}>Sold by</Text>
+              <View style={styles.sellerCard}>
+                <View style={styles.avatar}>
+                  <Text style={styles.avatarText}>{sellerInitials}</Text>
+                </View>
+                <View style={styles.sellerInfo}>
+                  <Text style={styles.sellerName}>{sellerName}</Text>
+                  <View style={styles.sellerMeta}>
+                    {listing.verified ? (
+                      <Text style={styles.sellerRating}>✓ Verified supplier</Text>
+                    ) : sellerRating !== undefined ? (
+                      <>
+                        <StarIcon size={13} />
+                        <Text style={styles.sellerRating}>
+                          {sellerRating.toFixed(1)}
+                          {sellerReviewCount !== undefined ? ` (${sellerReviewCount})` : ''}
+                        </Text>
+                      </>
+                    ) : (
+                      <Text style={styles.sellerRating}>New seller</Text>
+                    )}
+                    <Text style={styles.sellerLocation} numberOfLines={1}>
+                      · {location}
                     </Text>
-                  </>
-                ) : (
-                  <Text style={styles.sellerRating}>New seller</Text>
-                )}
-                <Text style={styles.sellerLocation} numberOfLines={1}>
-                  · {location}
-                </Text>
+                  </View>
+                </View>
               </View>
             </View>
-          </View>
+          )}
 
           {isOwn && (
             <Pressable
               accessibilityRole="button"
               style={({ pressed }) => [styles.deleteLink, pressed && styles.deletePressed]}
-              hitSlop={8}
               onPress={confirmDelete}>
               <Text style={styles.deleteText}>Delete listing</Text>
             </Pressable>
@@ -332,6 +328,8 @@ function createStyles(Colors: ColorPalette) {
   imageArea: {
     height: 300,
     backgroundColor: Colors.cardImage,
+    // The price tag hangs over the card below, so the photo sits on top of it.
+    zIndex: 1,
   },
   counterWrap: {
     position: 'absolute',
@@ -342,72 +340,93 @@ function createStyles(Colors: ColorPalette) {
   counter: {
     fontFamily: Fonts.bodyBold,
     fontSize: Type.small,
-    color: Colors.ink,
-    backgroundColor: 'rgba(255,255,255,0.94)',
+    color: '#FFFFFF',
+    backgroundColor: 'rgba(33,29,24,0.7)',
     paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 10,
+    paddingVertical: 6,
+    borderRadius: 14,
     overflow: 'hidden',
   },
   priceTag: {
     position: 'absolute',
-    left: 0,
-    bottom: Spacing.xl,
-  },
-  stamp: {
-    position: 'absolute',
-    right: Spacing.lg,
-    bottom: Spacing.xl,
+    left: Spacing.xl,
+    bottom: -22,
+    ...Shadows.md,
   },
   roundButton: {
     position: 'absolute',
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.94)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.card,
     alignItems: 'center',
     justifyContent: 'center',
+    ...Shadows.sm,
   },
   roundButtonPressed: {
     opacity: 0.7,
   },
   content: {
-    padding: Spacing.xl,
-    gap: Spacing.xs,
+    paddingHorizontal: Spacing.xl,
+    paddingTop: Spacing.xl + 18,
+    gap: Spacing.md,
+  },
+  card: {
+    backgroundColor: Colors.card,
+    borderRadius: 20,
+    padding: 18,
+    gap: 10,
   },
   title: {
-    fontFamily: Fonts.headingBold,
-    fontSize: Type.heading,
-    lineHeight: 30,
+    fontFamily: Fonts.display,
+    fontSize: 26,
+    lineHeight: 31,
     color: Colors.ink,
   },
   fitment: {
     fontFamily: Fonts.bodyRegular,
     fontSize: Type.body,
-    color: Colors.ink,
+    lineHeight: 21,
+    color: Colors.muted,
+    marginTop: -4,
   },
-  leadText: {
-    fontFamily: Fonts.bodyMedium,
+  tags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  tag: {
+    fontFamily: Fonts.bodyBold,
     fontSize: Type.small,
     color: Colors.ink,
-    marginTop: Spacing.xs,
+    backgroundColor: Colors.background,
+    borderRadius: 15,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    overflow: 'hidden',
   },
-  leadImport: {
-    color: Colors.importInk,
+  tagStrong: {
+    backgroundColor: Colors.ink,
+    color: Colors.background,
   },
-  divider: {
-    marginVertical: Spacing.lg,
+  tagSold: {
+    backgroundColor: Colors.danger,
+    color: '#FFFFFF',
+  },
+  ownMeta: {
+    fontFamily: Fonts.bodyRegular,
+    fontSize: Type.small,
+    color: Colors.muted,
   },
   sectionLabel: {
     fontFamily: Fonts.headingBold,
-    fontSize: Type.title,
+    fontSize: 17,
     color: Colors.ink,
-    marginBottom: Spacing.sm,
   },
   description: {
     fontFamily: Fonts.bodyRegular,
     fontSize: Type.body,
-    lineHeight: 22,
+    lineHeight: 23,
     color: Colors.ink,
   },
   sellerCard: {
@@ -418,25 +437,22 @@ function createStyles(Colors: ColorPalette) {
   avatar: {
     width: 48,
     height: 48,
-    borderRadius: 14,
-    backgroundColor: Colors.header,
-    borderWidth: 1.5,
-    borderColor: Colors.ink,
+    borderRadius: 24,
+    backgroundColor: Colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
-    transform: [{ rotate: '-3deg' }],
   },
   avatarText: {
     fontFamily: Fonts.headingBold,
-    fontSize: Type.body,
-    color: '#FFFFFF',
+    fontSize: 17,
+    color: Colors.background,
   },
   sellerInfo: {
     flex: 1,
     gap: 3,
   },
   sellerName: {
-    fontFamily: Fonts.headingSemiBold,
+    fontFamily: Fonts.headingBold,
     fontSize: Type.body,
     color: Colors.ink,
   },
@@ -444,11 +460,6 @@ function createStyles(Colors: ColorPalette) {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-  },
-  verified: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.ink,
   },
   sellerRating: {
     fontFamily: Fonts.bodyBold,
@@ -463,42 +474,44 @@ function createStyles(Colors: ColorPalette) {
   },
   actionRow: {
     flexDirection: 'row',
-    gap: Spacing.md,
+    gap: 10,
   },
   actionSecondary: {
     flex: 1,
   },
   actionPrimary: {
-    flex: 1.4,
+    flex: 1,
   },
   soldNote: {
     fontFamily: Fonts.bodyBold,
     fontSize: Type.small,
     color: Colors.danger,
-    marginTop: Spacing.xs,
   },
   shareLink: {
     alignSelf: 'flex-start',
-    marginTop: Spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 44,
   },
   shareText: {
     fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.ink,
-    textDecorationLine: 'underline',
+    fontSize: Type.body,
+    color: Colors.accentText,
   },
   deleteLink: {
-    alignSelf: 'flex-start',
-    marginTop: Spacing.xl,
+    alignSelf: 'center',
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.lg,
   },
   deletePressed: {
     opacity: 0.6,
   },
   deleteText: {
     fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
+    fontSize: Type.body,
     color: Colors.danger,
-    textDecorationLine: 'underline',
   },
   ownNote: {
     fontFamily: Fonts.bodyMedium,
@@ -507,13 +520,14 @@ function createStyles(Colors: ColorPalette) {
     textAlign: 'center',
     paddingVertical: Spacing.md,
   },
+  // The same pinned bar as the forms: white, a thin line on top.
   actionBar: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: Colors.background,
-    borderTopWidth: 1,
+    backgroundColor: Colors.card,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border,
     paddingHorizontal: Spacing.xl,
     paddingTop: Spacing.md,
