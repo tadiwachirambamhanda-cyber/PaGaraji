@@ -72,3 +72,9 @@ None. The owner approved the mockups ("plan and build").
 - Settings switches are orange with a white knob on web as well (a web-only prop was needed for the knob).
 - Other screens with an orange button (request page, listing page, rate sheet, filter sheet, location picker): each pairs it with a text link or an outlined button, so no two orange buttons sit side by side.
 - Not checked here: the grey loading outlines (the local data loads too fast to see them; checked by reading the code) and small cards with real listings, because the database has no listings right now. The keyboard against the pinned button needs the owner's phone (Expo Go).
+
+## Codex review
+
+- Round 1: FINDINGS(1).
+  1. MINOR, `segmented-control.tsx`: the pill-switch options were 40 tall, under the 44 minimum. **Fixed**: raised to 44.
+- Round 2: PASS.
