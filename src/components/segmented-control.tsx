@@ -51,7 +51,7 @@ function createStyles(Colors: ColorPalette) {
       alignSelf: 'flex-start',
     },
     option: {
-      minHeight: 40,
+      minHeight: 44,
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: 12,
