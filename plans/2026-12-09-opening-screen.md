@@ -127,6 +127,10 @@ The new splash and app icon only show in a real installed build. Expo Go uses it
 | Screen reader | Headline is a header; tags read "Example: brake pads listed at 35 dollars, your offer 30 dollars"; chips and buttons named |
 | Phone | Owner to check in Expo Go: `exp://…/--/welcome` |
 
+## Codex review
+
+**Round 1 (2026-12-09):** `VERDICT: PASS`, no findings. The brief asked it to look at the diff for data safety, the dark-colours wrapper leaking into other screens, the welcome screen's navigation and saved settings, the generated images and `app.json`, the script, and accessibility.
+
 ## Ideas for later
 
 - A short, gentle entrance for the price tags, skipped when the phone asks for reduced motion.
