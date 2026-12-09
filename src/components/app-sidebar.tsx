@@ -254,9 +254,11 @@ function createStyles(Colors: ColorPalette) {
       borderTopWidth: 1,
       borderTopColor: Colors.border,
     },
-    // The label keeps its full width; a long detail is what gives way.
+    // A long label wraps onto a second line instead of pushing the number and arrow out.
+    // A long detail is cut with "…"; a count never shrinks.
     rowLabel: {
-      flexShrink: 0,
+      flexShrink: 1,
+      paddingVertical: Spacing.sm,
       fontFamily: Fonts.bodyMedium,
       fontSize: Type.body,
       color: Colors.ink,
@@ -269,6 +271,8 @@ function createStyles(Colors: ColorPalette) {
       color: Colors.muted,
     },
     rowCount: {
+      flexBasis: 'auto',
+      flexShrink: 0,
       fontFamily: Fonts.headingBold,
       color: Colors.ink,
     },
