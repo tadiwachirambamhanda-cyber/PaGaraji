@@ -18,6 +18,8 @@
  * flips normally. See `useColors()`.
  */
 
+import { createContext, createElement, use, type ReactNode } from 'react';
+
 import { useSettings } from '@/store/settings';
 
 export type ColorPalette = Record<
@@ -113,10 +115,20 @@ const DarkColors: ColorPalette = {
 // to the theme setting.
 export const Colors = LightColors;
 
+// True inside <ForceDarkColors>: that part of the screen is always dark,
+// whatever the theme setting (the first-launch welcome screen).
+const ForceDarkContext = createContext(false);
+
+/** Everything inside uses the dark palette, whatever the user's theme setting. */
+export function ForceDarkColors({ children }: { children: ReactNode }) {
+  return createElement(ForceDarkContext, { value: true }, children);
+}
+
 /** The live color palette for the current theme setting — reactive, re-renders on toggle. */
 export function useColors(): ColorPalette {
   const { themeMode } = useSettings();
-  return themeMode === 'dark' ? DarkColors : LightColors;
+  const forceDark = use(ForceDarkContext);
+  return forceDark || themeMode === 'dark' ? DarkColors : LightColors;
 }
 
 export const Fonts = {
