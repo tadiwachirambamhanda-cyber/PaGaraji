@@ -1,18 +1,21 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState, useMemo } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
-import { ArrowLeftIcon, StarIcon } from '@/components/icons';
+import { EmptyState } from '@/components/empty-state';
+import { BottomBar, FormCard, useFormStyles } from '@/components/form';
+import { ArrowLeftIcon, ChatIcon, StarIcon } from '@/components/icons';
 import { NumberPlate } from '@/components/number-plate';
 import { OfferCard } from '@/components/offer-card';
 import { PhotoViewer } from '@/components/photo-viewer';
 import { RatePersonSheet } from '@/components/rate-person-sheet';
+import { PriceStepper } from '@/components/price-stepper';
+import { PriceTag } from '@/components/price-tag';
 import { ScreenHeader } from '@/components/screen-header';
-import { Stamp } from '@/components/stamp';
-import { Stitch } from '@/components/stitch';
+import { RowListSkeleton } from '@/components/skeleton';
 import { showAlert } from '@/lib/alert';
 import { success, tapLight } from '@/lib/haptics';
 import {
@@ -38,8 +41,10 @@ import { useOpenRequests } from '@/store/open-requests';
 import { fetchRequestById, useLiveRequestStatus } from '@/store/remote-requests';
 import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
 
+const STATUS_LABEL = { Open: 'Open for offers', Matched: 'Deal agreed', Closed: 'Closed' } as const;
+
 function statusColor(status: 'Open' | 'Matched' | 'Closed', Colors: ColorPalette) {
-  if (status === 'Open') return Colors.ink;
+  if (status === 'Open') return Colors.success;
   if (status === 'Matched') return Colors.accentText;
   return Colors.muted;
 }
@@ -57,6 +62,7 @@ function buyerHeadline(request: PartRequest, offers: RequestOffer[], loading: bo
 export default function RequestDetailScreen() {
   const Colors = useColors();
   const styles = useMemo(() => createStyles(Colors), [Colors]);
+  const form = useFormStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -331,12 +337,13 @@ export default function RequestDetailScreen() {
               <Text style={styles.meta}>{request.source === 'Any' ? 'Local or import' : request.source}</Text>
               {details}
               {offersLoading ? (
-                <ActivityIndicator color={Colors.muted} style={styles.loading} />
+                <RowListSkeleton rows={2} />
               ) : offers.length === 0 ? (
-                <View style={styles.emptyCard}>
-                  <Text style={styles.emptyTitle}>No offers yet</Text>
-                  <Text style={styles.emptyText}>Sellers who can help will offer a price here.</Text>
-                </View>
+                <EmptyState
+                  icon={<ChatIcon size={44} color={Colors.ink} />}
+                  title="No offers yet"
+                  text="Sellers who can help will offer a price here."
+                />
               ) : (
                 offers.map((offer) => (
                   <OfferCard
@@ -359,121 +366,126 @@ export default function RequestDetailScreen() {
     );
   }
 
+  const offerLive = myOffer !== undefined && myOffer !== null && myOffer.status !== 'withdrawn';
+  const showOfferForm = myOffer !== undefined && !offerLive && request.status === 'Open' && session !== null;
+  const status = statusColor(request.status, Colors);
+
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
       <ScreenHeader title={request.partName} />
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        <View style={styles.statusRow}>
-          <Stamp label={request.status.toUpperCase()} color={statusColor(request.status, Colors)} />
-          {request.budget !== undefined && <Text style={styles.budget}>Budget: ${request.budget}</Text>}
-        </View>
-        {matchActions}
-        <Text style={styles.meta}>
-          {[
-            request.vehicle || null,
-            request.source === 'Any' ? 'Local or import' : request.source,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </Text>
-        {buyerRating !== undefined && (
-          <View style={styles.buyerRatingRow}>
-            <StarIcon size={13} color={buyerRating ? undefined : Colors.muted} />
-            <Text style={styles.buyerRatingText}>
-              {buyerRating ? `Posted by a buyer rated ${buyerRating.avgRating.toFixed(1)} (${buyerRating.reviewCount})` : 'Posted by a new buyer'}
-            </Text>
+        <View style={styles.card}>
+          <View style={styles.summaryTop}>
+            <View style={styles.summaryLeft}>
+              <View style={styles.statusPill}>
+                <View style={[styles.statusDot, { backgroundColor: status }]} />
+                <Text style={[styles.statusText, { color: status }]}>{STATUS_LABEL[request.status]}</Text>
+              </View>
+              {request.vehicle !== '' && <NumberPlate label={request.vehicle} />}
+            </View>
+            {request.budget !== undefined && (
+              <View style={styles.summaryPrice}>
+                <Text style={styles.summaryPriceLabel}>Buyer’s price</Text>
+                <Text style={styles.summaryPriceValue}>${request.budget}</Text>
+              </View>
+            )}
           </View>
-        )}
-        {details}
-
-        <View style={styles.divider}>
-          <Stitch />
+          {details}
+          <Text style={styles.meta}>{request.source === 'Any' ? 'Local or import' : request.source}</Text>
+          {buyerRating !== undefined && (
+            <View style={styles.buyerRatingRow}>
+              <StarIcon size={13} color={buyerRating ? undefined : Colors.muted} />
+              <Text style={styles.buyerRatingText}>
+                {buyerRating ? `Buyer rated ${buyerRating.avgRating.toFixed(1)} (${buyerRating.reviewCount})` : 'New buyer'}
+              </Text>
+            </View>
+          )}
         </View>
+
+        {matchActions}
 
         {myOffer === undefined ? (
-          <ActivityIndicator color={Colors.muted} style={styles.loading} />
-        ) : myOffer && myOffer.status !== 'withdrawn' ? (
-          <View>
-            <Text style={styles.sectionTitle}>Your offer</Text>
-            <View style={styles.myOfferCard}>
-              <Text style={styles.myOfferPrice}>${myOffer.price}</Text>
-              {myOffer.message !== '' && <Text style={styles.offerMessage}>{myOffer.message}</Text>}
-              <Text style={styles.myOfferStatus}>
-                {myOffer.status === 'accepted'
-                  ? '✓ Accepted — say hello in chat'
-                  : myOffer.status === 'declined'
-                    ? 'Not chosen this time'
-                    : myOffer.status === 'cancelled'
-                      ? 'This deal was cancelled'
-                      : myOffer.status === 'countered'
-                        ? `Buyer countered: $${myOffer.counterPrice}`
-                        : 'Waiting for a reply'}
-              </Text>
+          <RowListSkeleton rows={1} />
+        ) : offerLive ? (
+          <View style={styles.offerBlock}>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Your offer</Text>
+              <View style={styles.offerRow}>
+                <PriceTag price={myOffer.price} size="lg" />
+                <Text style={styles.myOfferStatus}>
+                  {myOffer.status === 'accepted'
+                    ? '✓ Accepted. Say hello in chat'
+                    : myOffer.status === 'declined'
+                      ? 'Not chosen this time'
+                      : myOffer.status === 'cancelled'
+                        ? 'This deal was cancelled'
+                        : myOffer.status === 'countered'
+                          ? `Buyer countered: $${myOffer.counterPrice}`
+                          : 'Waiting for the buyer'}
+                </Text>
+              </View>
+              {myOffer.message !== '' && <Text style={styles.offerMessage}>“{myOffer.message}”</Text>}
+              {myOffer.status === 'countered' && (
+                <View style={styles.offerActions}>
+                  <View style={styles.offerAcceptFlex}>
+                    <Button label={respondingToCounter ? 'One moment…' : 'Accept counter'} variant="primary" onPress={() => respondToCounter(true)} />
+                  </View>
+                  <Pressable accessibilityRole="button" style={({ pressed }) => [styles.textLink, pressed && styles.pressed]} onPress={() => respondToCounter(false)}>
+                    <Text style={styles.counterLinkText}>Decline</Text>
+                  </Pressable>
+                </View>
+              )}
+              {myOffer.status === 'accepted' && myConversation && (
+                <Button label="Open chat" variant="primary" onPress={() => router.push(`/chat/${myConversation.id}`)} />
+              )}
             </View>
             {myOffer.status === 'pending' && (
               <Pressable accessibilityRole="button" style={({ pressed }) => [styles.withdrawLink, pressed && styles.pressed]} onPress={withdraw}>
                 <Text style={styles.withdrawText}>Withdraw offer</Text>
               </Pressable>
             )}
-            {myOffer.status === 'countered' && (
-              <View style={styles.offerActions}>
-                <View style={styles.offerAcceptFlex}>
-                  <Button label={respondingToCounter ? 'One moment…' : 'Accept counter'} variant="primary" onPress={() => respondToCounter(true)} />
-                </View>
-                <Pressable accessibilityRole="button" style={({ pressed }) => [styles.counterLink, pressed && styles.pressed]} onPress={() => respondToCounter(false)}>
-                  <Text style={styles.counterLinkText}>Decline</Text>
-                </Pressable>
-              </View>
-            )}
-            {myOffer.status === 'accepted' && myConversation && (
-              <View style={styles.offerAcceptButton}>
-                <Button label="Open chat" variant="primary" onPress={() => router.push(`/chat/${myConversation.id}`)} />
-              </View>
-            )}
           </View>
         ) : request.status !== 'Open' ? (
-          <Text style={styles.emptyText}>This request is no longer open for offers.</Text>
+          <View style={styles.card}>
+            <Text style={styles.emptyText}>This request is no longer open for offers.</Text>
+          </View>
         ) : !session ? (
-          <View>
+          <View style={styles.card}>
             <Text style={styles.emptyText}>Sign in to make an offer on this request.</Text>
-            <View style={styles.offerAcceptButton}>
-              <Button label="Sign in" variant="outline" onPress={() => router.push('/sign-in')} />
-            </View>
+            <Button label="Sign in" variant="outline" onPress={() => router.push('/sign-in')} />
           </View>
         ) : (
-          <View style={styles.form}>
-            <Text style={styles.sectionTitle}>Make an offer</Text>
-            <View style={styles.field}>
-              <Text style={styles.label}>Your price (USD)</Text>
+          <FormCard>
+            <Text style={styles.cardTitle}>Your offer</Text>
+            <PriceStepper value={price} onChange={setPrice} label="your offer" />
+            {priceGuidance && (
+              <Text style={form.hint}>
+                Similar parts closed at ${priceGuidance.minPrice}–${priceGuidance.maxPrice} recently (avg ${priceGuidance.avgPrice}).
+              </Text>
+            )}
+            <View style={form.field}>
+              <Text style={form.label}>Message (optional)</Text>
               <TextInput
-                style={styles.input}
-                placeholder="e.g. 45"
-                placeholderTextColor={Colors.placeholder}
-                keyboardType="decimal-pad"
-                value={price}
-                onChangeText={setPrice}
-              />
-              {priceGuidance && (
-                <Text style={styles.priceGuidanceText}>
-                  Similar parts closed at ${priceGuidance.minPrice}–${priceGuidance.maxPrice} recently (avg ${priceGuidance.avgPrice})
-                </Text>
-              )}
-            </View>
-            <View style={styles.field}>
-              <Text style={styles.label}>Message (optional)</Text>
-              <TextInput
-                style={[styles.input, styles.textarea]}
-                placeholder="e.g. Have this in stock, used condition, ready today"
+                style={[form.input, form.inputMultiline]}
+                placeholder="e.g. In stock, used condition, ready today"
                 placeholderTextColor={Colors.placeholder}
                 value={message}
                 onChangeText={setMessage}
                 multiline
               />
             </View>
-            <Button label={submitting ? 'Sending…' : 'Send offer'} variant="primary" onPress={submit} />
-          </View>
+          </FormCard>
         )}
       </ScrollView>
+      {showOfferForm && (
+        <BottomBar>
+          <Button
+            label={submitting ? 'Sending…' : price !== '' ? `Send offer for $${price}` : 'Send offer'}
+            variant="primary"
+            onPress={submit}
+          />
+        </BottomBar>
+      )}
       {overlays}
     </KeyboardAvoidingView>
   );
@@ -548,12 +560,6 @@ function createStyles(Colors: ColorPalette) {
     paddingTop: Spacing.xl,
     gap: Spacing.md,
   },
-  emptyCard: {
-    backgroundColor: Colors.card,
-    borderRadius: 22,
-    padding: Spacing.xl,
-    gap: Spacing.xs,
-  },
   center: {
     alignItems: 'center',
   },
@@ -566,23 +572,66 @@ function createStyles(Colors: ColorPalette) {
   body: {
     padding: Spacing.xl,
     paddingTop: Spacing.sm,
+    gap: Spacing.md,
+  },
+  card: {
+    backgroundColor: Colors.card,
+    borderRadius: 20,
+    padding: 18,
+    gap: 12,
+  },
+  cardTitle: {
+    fontFamily: Fonts.headingBold,
+    fontSize: 17,
+    color: Colors.ink,
+  },
+  summaryTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: Spacing.md,
+  },
+  summaryLeft: {
+    flex: 1,
+    alignItems: 'flex-start',
     gap: Spacing.sm,
   },
-  statusRow: {
+  statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.md,
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 13,
+    backgroundColor: Colors.background,
+  },
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+  statusText: {
+    fontFamily: Fonts.bodyBold,
+    fontSize: Type.small,
+  },
+  summaryPrice: {
+    alignItems: 'flex-end',
+  },
+  summaryPriceLabel: {
+    fontFamily: Fonts.bodyRegular,
+    fontSize: Type.small,
+    color: Colors.muted,
+  },
+  summaryPriceValue: {
+    fontFamily: Fonts.display,
+    fontSize: 34,
+    lineHeight: 40,
+    color: Colors.ink,
   },
   matchActions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
-    marginTop: Spacing.xs,
-  },
-  budget: {
-    fontFamily: Fonts.headingBold,
-    fontSize: Type.title,
-    color: Colors.ink,
   },
   meta: {
     fontFamily: Fonts.bodyMedium,
@@ -624,111 +673,60 @@ function createStyles(Colors: ColorPalette) {
   pressed: {
     opacity: 0.7,
   },
-  divider: {
-    marginVertical: Spacing.md,
-  },
-  sectionTitle: {
-    fontFamily: Fonts.headingBold,
-    fontSize: Type.title,
-    color: Colors.ink,
-    marginBottom: Spacing.sm,
-  },
-  loading: {
-    marginTop: Spacing.xl,
-  },
-  emptyTitle: {
-    fontFamily: Fonts.headingSemiBold,
-    fontSize: Type.body,
-    color: Colors.ink,
-  },
   emptyText: {
     fontFamily: Fonts.bodyRegular,
-    fontSize: Type.small,
+    fontSize: Type.body,
     color: Colors.muted,
-    lineHeight: 19,
+    lineHeight: 21,
+  },
+  offerBlock: {
+    gap: Spacing.xs,
+  },
+  offerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
   },
   offerMessage: {
     fontFamily: Fonts.bodyRegular,
-    fontSize: Type.small,
-    color: Colors.ink,
-    lineHeight: 19,
-  },
-  offerAcceptButton: {
-    marginTop: Spacing.xs,
+    fontSize: Type.body,
+    color: Colors.muted,
+    lineHeight: 21,
   },
   offerActions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
-    marginTop: Spacing.xs,
   },
   offerAcceptFlex: {
     flex: 1,
   },
-  counterLink: {
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.xs,
+  textLink: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.sm,
   },
   counterLinkText: {
     fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.ink,
-    textDecorationLine: 'underline',
-  },
-  myOfferCard: {
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    padding: Spacing.lg,
-    gap: Spacing.sm,
-  },
-  myOfferPrice: {
-    fontFamily: Fonts.headingBold,
-    fontSize: Type.heading,
-    color: Colors.ink,
-  },
-  myOfferStatus: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.ink,
-  },
-  withdrawLink: {
-    marginTop: Spacing.md,
-    alignSelf: 'flex-start',
-  },
-  withdrawText: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.danger,
-    textDecorationLine: 'underline',
-  },
-  form: {
-    gap: Spacing.lg,
-  },
-  field: {
-    gap: Spacing.xs,
-  },
-  label: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.muted,
-  },
-  input: {
-    borderBottomWidth: 1.5,
-    borderBottomColor: Colors.ink,
-    paddingVertical: Spacing.sm,
-    fontFamily: Fonts.bodyRegular,
     fontSize: Type.body,
     color: Colors.ink,
   },
-  textarea: {
-    minHeight: 64,
-    textAlignVertical: 'top',
+  myOfferStatus: {
+    flex: 1,
+    fontFamily: Fonts.bodyBold,
+    fontSize: Type.body,
+    color: Colors.ink,
   },
-  priceGuidanceText: {
-    fontFamily: Fonts.bodyRegular,
-    fontSize: Type.caption,
-    color: Colors.muted,
+  withdrawLink: {
+    alignSelf: 'center',
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.lg,
+  },
+  withdrawText: {
+    fontFamily: Fonts.bodyBold,
+    fontSize: Type.body,
+    color: Colors.danger,
   },
 });
 }
