@@ -14,9 +14,11 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { EmptyState } from '@/components/empty-state';
 import { ArrowLeftIcon, ChatIcon, SendIcon, StarIcon } from '@/components/icons';
 import { LiveLocationPanel } from '@/components/live-location-panel';
 import { RatePersonSheet } from '@/components/rate-person-sheet';
+import { RowListSkeleton } from '@/components/skeleton';
 import { showAlert } from '@/lib/alert';
 import { success, tapLight } from '@/lib/haptics';
 import { fetchConversationContactPhone, markConversationRead, sendChatMessage, useThreadMessages } from '@/lib/messages';
@@ -25,7 +27,18 @@ import { fetchMyReview, submitReview, type SellerReview } from '@/lib/reviews';
 import { useSession } from '@/store/auth';
 import { refreshConversations, useConversation } from '@/store/conversations';
 import { initialsOf } from '@/store/profile';
-import { Fonts, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+import { Fonts, Shadows, Spacing, Type, useColors, type ColorPalette } from '@/theme';
+
+/** "Today", "Yesterday", or a short date, for the label above each day's first message. */
+function dayLabel(time: string | number): string {
+  const day = new Date(time);
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+  if (day.toDateString() === today.toDateString()) return 'Today';
+  if (day.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return day.toLocaleDateString([], { day: 'numeric', month: 'short' });
+}
 
 export default function ChatThreadScreen() {
   const Colors = useColors();
@@ -142,37 +155,40 @@ export default function ChatThreadScreen() {
             accessibilityLabel="Chat on WhatsApp"
             hitSlop={8}
             onPress={openWhatsApp}>
-            <ChatIcon size={18} color={Colors.accentInk} />
+            <ChatIcon size={20} color={Colors.accentInk} />
           </Pressable>
         )}
       </View>
 
-      {conversation.requestId !== null && (
-        <Pressable
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.requestLink, pressed && styles.rateBannerPressed]}
-          onPress={() => router.push(`/request/${conversation.requestId}`)}>
-          <Text style={styles.requestLinkText}>View request →</Text>
-        </Pressable>
-      )}
-
-      {myReview === null && (
-        <Pressable
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.rateBanner, pressed && styles.rateBannerPressed]}
-          onPress={() => setRateSheetOpen(true)}>
-          <StarIcon size={15} />
-          <Text style={styles.rateBannerText}>
-            {conversation.isBuyer ? `Bought something? Rate ${conversation.otherName}` : `Sold something? Rate ${conversation.otherName}`}
-          </Text>
-        </Pressable>
-      )}
-      {myReview && (
-        <View style={styles.rateBanner}>
-          <StarIcon size={15} />
-          <Text style={styles.rateBannerText}>
-            You rated {conversation.otherName} {myReview.rating}/5
-          </Text>
+      {(conversation.requestId !== null || myReview !== undefined) && (
+        <View style={styles.pills}>
+          {conversation.requestId !== null && (
+            <Pressable
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.pill, pressed && styles.pillPressed]}
+              onPress={() => router.push(`/request/${conversation.requestId}`)}>
+              <Text style={[styles.pillText, styles.pillLink]}>View request →</Text>
+            </Pressable>
+          )}
+          {myReview === null && (
+            <Pressable
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.pill, pressed && styles.pillPressed]}
+              onPress={() => setRateSheetOpen(true)}>
+              <StarIcon size={15} />
+              <Text style={styles.pillText}>
+                {conversation.isBuyer ? `Bought something? Rate ${conversation.otherName}` : `Sold something? Rate ${conversation.otherName}`}
+              </Text>
+            </Pressable>
+          )}
+          {myReview && (
+            <View style={styles.pill}>
+              <StarIcon size={15} />
+              <Text style={styles.pillText}>
+                You rated {conversation.otherName} {myReview.rating}/5
+              </Text>
+            </View>
+          )}
         </View>
       )}
 
@@ -185,28 +201,32 @@ export default function ChatThreadScreen() {
         contentContainerStyle={styles.messages}
         ListEmptyComponent={
           messagesLoading ? (
-            <View style={styles.emptyThread}>
-              <ActivityIndicator color={Colors.muted} />
-            </View>
+            <RowListSkeleton rows={3} />
           ) : (
-            <View style={styles.emptyThread}>
-              <Text style={styles.emptyThreadTitle}>Say hello to {conversation.otherName}</Text>
-              <Text style={styles.emptyThreadText}>Ask about availability, price, or delivery.</Text>
-            </View>
+            <EmptyState
+              icon={<ChatIcon size={44} color={Colors.ink} />}
+              title={`Say hello to ${conversation.otherName}`}
+              text="Ask about availability, price or where to collect."
+            />
           )
         }
         onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
-        renderItem={({ item }) => {
+        renderItem={({ item, index }) => {
           const mine = item.senderId === session?.user.id;
+          const day = dayLabel(item.createdAt);
+          const newDay = index === 0 || dayLabel(messages[index - 1].createdAt) !== day;
           return (
-            <View style={[styles.bubbleRow, mine ? styles.bubbleRowMe : styles.bubbleRowThem]}>
-              <View style={[styles.bubble, mine ? styles.bubbleMe : styles.bubbleThem]}>
-                <Text style={[styles.bubbleText, mine && styles.bubbleTextMe]}>{item.body}</Text>
+            <>
+              {newDay && <Text style={styles.dayLabel}>{day}</Text>}
+              <View style={[styles.bubbleRow, mine ? styles.bubbleRowMe : styles.bubbleRowThem]}>
+                <View style={[styles.bubble, mine ? styles.bubbleMe : styles.bubbleThem]}>
+                  <Text style={[styles.bubbleText, mine && styles.bubbleTextMe]}>{item.body}</Text>
+                </View>
+                <Text style={styles.bubbleTime}>
+                  {new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </Text>
               </View>
-              <Text style={styles.bubbleTime}>
-                {new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-              </Text>
-            </View>
+            </>
           );
         }}
       />
@@ -226,7 +246,7 @@ export default function ChatThreadScreen() {
           accessibilityLabel="Send message"
           disabled={sending}
           onPress={send}>
-          {sending ? <ActivityIndicator color="#FFFFFF" size="small" /> : <SendIcon size={18} color="#FFFFFF" />}
+          {sending ? <ActivityIndicator color={Colors.accentInk} size="small" /> : <SendIcon size={18} color={Colors.accentInk} />}
         </Pressable>
       </View>
 
@@ -256,44 +276,39 @@ function createStyles(Colors: ColorPalette) {
     color: Colors.muted,
   },
   header: {
-    backgroundColor: Colors.background,
     paddingHorizontal: Spacing.xl,
     paddingBottom: Spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
   },
   iconButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: Colors.ink,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.card,
     alignItems: 'center',
     justifyContent: 'center',
+    ...Shadows.sm,
   },
   iconButtonPressed: {
     opacity: 0.7,
   },
   whatsappIcon: {
     backgroundColor: Colors.whatsapp,
-    borderColor: Colors.whatsapp,
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: Colors.accent,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
-    transform: [{ rotate: '-3deg' }],
   },
   avatarText: {
     fontFamily: Fonts.headingBold,
     fontSize: Type.body,
-    color: Colors.accentInk,
+    color: Colors.background,
   },
   headerInfo: {
     flex: 1,
@@ -301,68 +316,56 @@ function createStyles(Colors: ColorPalette) {
   },
   headerName: {
     fontFamily: Fonts.headingBold,
-    fontSize: Type.body,
+    fontSize: 17,
     color: Colors.ink,
   },
   headerListing: {
-    fontFamily: Fonts.bodyMedium,
-    fontSize: Type.caption,
-    color: Colors.ink,
+    fontFamily: Fonts.bodyRegular,
+    fontSize: Type.small,
+    color: Colors.muted,
   },
-  rateBanner: {
+  // "View request" and the rating, as small white buttons in one row.
+  pills: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.xl,
+    paddingBottom: Spacing.sm,
+  },
+  pill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.sm,
-    // Was a hardcoded light cream that never changed with theme, paired with
-    // `rateBannerText`'s `Colors.ink` — same light-on-light bug as the chat
-    // bubble above. `cardImage` is the token meant to flip.
-    backgroundColor: Colors.cardImage,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    backgroundColor: Colors.card,
   },
-  rateBannerPressed: {
+  pillPressed: {
     opacity: 0.7,
   },
-  // The only route back to this deal's request screen (status, offer, Mark as
-  // completed) once you've left the accept-flow's initial redirect here —
-  // without it a seller who accepted an offer had no way back to complete it.
-  requestLink: {
-    paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  requestLinkText: {
+  pillText: {
     fontFamily: Fonts.bodyBold,
     fontSize: Type.small,
     color: Colors.ink,
   },
-  rateBannerText: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: Type.small,
-    color: Colors.ink,
+  pillLink: {
+    color: Colors.accentText,
   },
   messages: {
     padding: Spacing.xl,
     gap: Spacing.md,
   },
-  emptyThread: {
-    alignItems: 'center',
-    gap: 4,
-    paddingTop: Spacing.xxxl,
-  },
-  emptyThreadTitle: {
-    fontFamily: Fonts.headingSemiBold,
-    fontSize: Type.title,
-    color: Colors.ink,
-    textAlign: 'center',
-  },
-  emptyThreadText: {
-    fontFamily: Fonts.bodyRegular,
-    fontSize: Type.small,
+  dayLabel: {
+    alignSelf: 'center',
+    fontFamily: Fonts.bodyBold,
+    fontSize: Type.caption,
     color: Colors.muted,
+    backgroundColor: Colors.card,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 4,
+    borderRadius: 12,
+    overflow: 'hidden',
   },
   bubbleRow: {
     maxWidth: '80%',
@@ -377,66 +380,62 @@ function createStyles(Colors: ColorPalette) {
     alignItems: 'flex-start',
   },
   bubble: {
-    borderRadius: 14,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
+    borderRadius: 20,
+    paddingHorizontal: 15,
+    paddingVertical: 11,
   },
   bubbleMe: {
-    backgroundColor: Colors.header,
-    borderWidth: 1.5,
-    borderColor: Colors.ink,
-    borderBottomRightRadius: 4,
+    backgroundColor: Colors.ink,
+    borderBottomRightRadius: 6,
   },
-  // Was a hardcoded light tan that never changed with theme, paired with
-  // `bubbleText`'s `Colors.ink` — in dark mode `ink` flips to light cream, so
-  // light-on-light made the other person's messages unreadable. `Colors.card`
-  // is the token actually meant to flip (white in light mode, a dark surface in
-  // dark mode) and pairs correctly with `ink` in both themes.
+  // Colors.card flips with the theme (white in light, a dark surface in dark) and pairs with ink.
   bubbleThem: {
     backgroundColor: Colors.card,
-    borderBottomLeftRadius: 4,
+    borderBottomLeftRadius: 6,
   },
   bubbleText: {
     fontFamily: Fonts.bodyRegular,
-    fontSize: Type.body,
-    lineHeight: 20,
+    fontSize: 16,
+    lineHeight: 22,
     color: Colors.ink,
   },
   bubbleTextMe: {
-    color: '#FFFFFF',
+    color: Colors.background,
   },
   bubbleTime: {
     fontFamily: Fonts.bodyRegular,
     fontSize: Type.caption,
     color: Colors.muted,
   },
+  // The same pinned bar as the forms: card colour, a thin line on top.
   inputRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: Spacing.sm,
+    gap: 10,
     paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing.sm,
-    borderTopWidth: 1,
+    paddingTop: Spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.card,
   },
   input: {
     flex: 1,
-    borderWidth: 1.5,
-    borderColor: Colors.ink,
-    borderRadius: 12,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: 10,
+    minHeight: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.background,
+    paddingHorizontal: 18,
+    paddingTop: 11,
+    paddingBottom: 11,
     fontFamily: Fonts.bodyRegular,
-    fontSize: Type.body,
+    fontSize: 16,
     color: Colors.ink,
-    maxHeight: 100,
+    maxHeight: 110,
   },
   sendButton: {
     width: 44,
     height: 44,
-    borderRadius: 12,
-    backgroundColor: Colors.header,
+    borderRadius: 22,
+    backgroundColor: Colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
