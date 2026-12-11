@@ -56,3 +56,7 @@ None: the mockup was approved with "plan and build".
 - Dark: the same with dark cards and light bubbles for your messages. Matches ChatDark.
 - No messages: the shared empty drawing with "Say hello to …" and the hint; "View request" hides when the chat has no request. Matches ChatEmpty.
 - Not checked: sending a real message, the rating sheet, the live-location panel and the keyboard on a phone. They need a signed-in account and a real chat, so they are for the owner's phone. The send, rating and location code was not changed.
+
+## Codex review
+
+- Round 1: PASS, no findings.
