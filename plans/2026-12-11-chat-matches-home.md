@@ -47,3 +47,12 @@ Done check: the chat screen at 390×844 matches the mockups in light and dark, a
 ## Questions
 
 None: the mockup was approved with "plan and build".
+
+## Verification
+
+- `npm run typecheck`: pass. `npm run lint`: 0 problems. `npx expo-doctor`: 20/20. `npx expo export --platform all`: pass. Map page check: light and dark pass.
+- How it was seen: chats need a signed-in account and real messages, so a local copy of the page was switched to a pretend chat (one person, four messages across two days) for the screenshots and switched back before the commit. Nothing was written to the database.
+- Light: round back button, round ink avatar, "View request →" and the rating as small white buttons (they wrap onto two lines when the name is long), "Yesterday" and "Today" labels, ink bubbles for your messages and white for theirs, white typing bar with the orange send button. Matches ChatLight.
+- Dark: the same with dark cards and light bubbles for your messages. Matches ChatDark.
+- No messages: the shared empty drawing with "Say hello to …" and the hint; "View request" hides when the chat has no request. Matches ChatEmpty.
+- Not checked: sending a real message, the rating sheet, the live-location panel and the keyboard on a phone. They need a signed-in account and a real chat, so they are for the owner's phone. The send, rating and location code was not changed.
